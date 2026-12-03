@@ -1,0 +1,2804 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2328">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aços Vital">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<title>Central de Trabalho — Aços Vital</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Skip artifact shell — fixed styles served beside every artifact.
+   Tokens, utilities and components (basecoat 1.0 markup, no CDN); artifacts
+   override --accent for their own identity. */
+:root {
+  color-scheme: light dark;
+  --accent: #2563eb;
+  --accent-contrast: #ffffff;
+  --accent-text: color-mix(in srgb, var(--accent) 72%, #000);
+  --bg: #f8f9fb;
+  --surface: #ffffff;
+  --text: #14171f;
+  --text-muted: #5b6472;
+  --border: rgba(20, 23, 31, 0.10);
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(20, 23, 31, 0.08);
+  --space: 16px;
+  --success: #0a7a35;
+  --danger: #c0262d;
+  --warning: #8a5300;
+}
+/* Theme resolution. Without data-theme the viewer's system preference decides,
+   as it always did. With it, the artifact's own choice wins in BOTH directions:
+   a page that hardcodes one palette must not be handed the opposite set of
+   tokens by the machine it happens to be opened on. The dark values appear
+   twice because a media query cannot be folded into a selector list.
+   The attribute sits inside :where() so these blocks keep the specificity of a
+   bare :root — the page's own <style> is linked after this file and must go on
+   overriding any token it wants, exactly as it could before. */
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    --accent-text: color-mix(in srgb, var(--accent) 78%, #fff);
+    --bg: #101318;
+    --surface: #181c23;
+    --text: #eef1f6;
+    --text-muted: #9aa4b2;
+    --border: rgba(238, 241, 246, 0.12);
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --success: #4ade80;
+    --danger: #f87171;
+    --warning: #fbbf24;
+  }
+}
+:root:where([data-theme="dark"]) {
+  color-scheme: dark;
+  --accent-text: color-mix(in srgb, var(--accent) 78%, #fff);
+  --bg: #101318;
+  --surface: #181c23;
+  --text: #eef1f6;
+  --text-muted: #9aa4b2;
+  --border: rgba(238, 241, 246, 0.12);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --success: #4ade80;
+  --danger: #f87171;
+  --warning: #fbbf24;
+}
+:root:where([data-theme="light"]) { color-scheme: light; }
+/* Pages generated before the shell had its own components still link the
+   basecoat CDN, which reads its own tokens and switches theme only on a
+   .dark class. Bridged to the shell's, whatever of it those pages use takes
+   the page's accent and follows the declared theme. Its --accent token is a
+   hover tint, renamed in its theme as --color-accent; the shell's --accent is
+   the brand colour, so the tint is derived from it here. */
+:root {
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-contrast);
+  --secondary: color-mix(in srgb, var(--text) 7%, var(--surface));
+  --secondary-foreground: var(--text);
+  --muted: color-mix(in srgb, var(--text) 5%, var(--surface));
+  --muted-foreground: var(--text-muted);
+  --color-accent: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --color-accent-foreground: var(--text);
+  --destructive: var(--danger);
+  --input: var(--border);
+  --ring: var(--accent);
+}
+* { box-sizing: border-box; }
+/* The reset the pages were written against: they all linked basecoat, which
+   ships Tailwind's. Its components now live here, so the reset does too. */
+*, ::before, ::after, ::backdrop { margin: 0; padding: 0; border: 0 solid; }
+/* Preflight's rule too: without it a component class that sets display
+   (.alert, .card, .btn…) beats the hidden attribute and shows the element. */
+[hidden]:where(:not([hidden="until-found"])) { display: none !important; }
+.hidden { display: none !important; }
+h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; }
+a { color: inherit; text-decoration: inherit; }
+b, strong { font-weight: bolder; }
+ol, ul, menu { list-style: none; }
+svg, video, canvas, iframe { display: block; vertical-align: middle; }
+button, input, select, textarea { color: inherit; background-color: transparent; border-radius: 0; }
+table { border-collapse: collapse; }
+hr { height: 0; color: inherit; border-top-width: 1px; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+
+.shell-container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+.shell-section { padding: calc(var(--space) * 2) 0; }
+.shell-grid { display: grid; gap: var(--space); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.shell-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: var(--space); }
+.shell-footer { padding: 24px 0 40px; color: var(--text-muted); font-size: 13px; }
+
+.shell-hero { padding: calc(var(--space) * 3) 0 calc(var(--space) * 2); }
+.shell-hero h1 { font-size: clamp(26px, 4vw, 40px); line-height: 1.15; margin: 0 0 10px; text-wrap: balance; }
+.shell-hero p { color: var(--text-muted); max-width: 60ch; margin: 0; }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--space);
+}
+
+.kpi { display: flex; flex-direction: column; gap: 4px; }
+.kpi .kpi-value { font-size: clamp(22px, 2.3vw, 28px); font-weight: 650; line-height: 1.1; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.kpi .kpi-label { font-size: 13px; color: var(--text-muted); }
+.kpi .kpi-delta { font-size: 12.5px; font-weight: 600; }
+.kpi .kpi-delta.up { color: var(--success); }
+.kpi .kpi-delta.down { color: var(--danger); }
+
+table.shell-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.shell-table th {
+  text-align: left; font-size: 11.5px; letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--text-muted); font-weight: 600;
+}
+table.shell-table th, table.shell-table td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--border); }
+table.shell-table td.num, table.shell-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+
+.chart-box { width: 100%; min-height: 220px; }
+.chart-box svg { width: 100%; height: auto; display: block; }
+.chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 12px; font-size: 12.5px; color: var(--text-muted); }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.chart-legend b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.muted { color: var(--text-muted); }
+.accent { color: var(--accent-text); }
+.shell-badge, .eyebrow {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent-text);
+}
+/* A pill keeps its content width inside flex and grid columns, which would
+   otherwise stretch it across the card; a centred parent still centres it. */
+.shell-badge, .eyebrow, .badge { width: fit-content; max-width: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .shell-fade { animation: shell-fade 400ms ease both; }
+  @keyframes shell-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+
+/* Layout and type utilities: what the pages kept spelling in style="".
+   Spacing and type sizes follow Tailwind's scale; there is no Tailwind. */
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.stack { display: flex; flex-direction: column; gap: var(--space); }
+.between { justify-content: space-between; }
+.grow { flex: 1 1 0; min-width: 0; }
+.cols-2, .cols-3, .cols-4, .cols-5 { display: grid; gap: var(--space); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) {
+  .cols-2, .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cols-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1000px) { .cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.gap-1 { gap: 4px; } .gap-2 { gap: 8px; } .gap-3 { gap: 12px; } .gap-4 { gap: 16px; } .gap-6 { gap: 24px; }
+.m-0 { margin: 0; }
+.mt-1 { margin-top: 4px; } .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; } .mt-4 { margin-top: 16px; } .mt-6 { margin-top: 24px; }
+.mb-1 { margin-bottom: 4px; } .mb-2 { margin-bottom: 8px; } .mb-3 { margin-bottom: 12px; } .mb-4 { margin-bottom: 16px; } .mb-6 { margin-bottom: 24px; }
+.p-2 { padding: 8px; } .p-3 { padding: 12px; } .p-4 { padding: 16px; } .p-6 { padding: 24px; }
+.text-xs { font-size: 12px; } .text-sm { font-size: 14px; } .text-base { font-size: 16px; }
+.text-lg { font-size: 18px; } .text-xl { font-size: 20px; line-height: 1.35; }
+.text-2xl { font-size: 24px; line-height: 1.25; } .text-3xl { font-size: 30px; line-height: 1.2; }
+.font-medium { font-weight: 500; } .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; }
+.text-right { text-align: right; } .text-center { text-align: center; }
+.nowrap { white-space: nowrap; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+.w-full { width: 100%; }
+.text-success { color: var(--success); } .text-danger { color: var(--danger); } .text-warning { color: var(--warning); }
+
+/* Components, with basecoat 1.0 markup (variants and sizes are data
+   attributes) and the shell tokens, so a page needs neither component CSS
+   nor a CSS framework. An older page that also links basecoat gets these
+   rules after it, over the same properties. */
+button, input, select, textarea { font: inherit; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 36px; padding: 0 14px; border: 1px solid transparent; border-radius: calc(var(--radius) - 2px);
+  background: var(--accent); color: var(--accent-contrast);
+  font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; text-decoration: none; cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.btn:hover { background: color-mix(in srgb, var(--accent) 86%, #000); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
+.btn[data-variant="secondary"] { background: color-mix(in srgb, var(--text) 8%, var(--surface)); color: var(--text); }
+.btn[data-variant="secondary"]:hover { background: color-mix(in srgb, var(--text) 14%, var(--surface)); }
+.btn[data-variant="outline"] { background: var(--surface); color: var(--text); border-color: var(--border); }
+.btn[data-variant="ghost"] { background: transparent; color: var(--text); }
+.btn[data-variant="outline"]:hover, .btn[data-variant="ghost"]:hover { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.btn[data-variant="destructive"] { background: var(--danger); color: var(--bg); }
+.btn[data-variant="destructive"]:hover { background: color-mix(in srgb, var(--danger) 86%, var(--text)); }
+.btn[data-variant="link"] { height: auto; padding: 0; background: none; color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+.btn[data-size="sm"] { height: 30px; padding: 0 10px; font-size: 13px; }
+.btn[data-size="lg"] { height: 42px; padding: 0 20px; font-size: 15px; }
+.btn[data-size="icon"] { width: 36px; padding: 0; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+  border: 1px solid transparent; border-radius: 999px; background: var(--accent); color: var(--accent-contrast);
+  font-size: 12px; font-weight: 600; line-height: 1.5; white-space: nowrap;
+}
+.badge[data-variant="secondary"] { background: color-mix(in srgb, var(--text) 8%, var(--surface)); color: var(--text); }
+.badge[data-variant="outline"] { background: transparent; color: var(--text); border-color: var(--border); }
+.badge[data-variant="destructive"] { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); color: var(--danger); }
+
+.alert {
+  display: grid; gap: 4px; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); font-size: 14px;
+}
+.alert h2, .alert h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.alert p, .alert section { margin: 0; color: var(--text-muted); }
+.alert[data-variant="destructive"] { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); background: color-mix(in srgb, var(--danger) 7%, var(--surface)); color: var(--danger); }
+
+.card {
+  display: flex; flex-direction: column; gap: 16px; padding: 20px 0;
+  border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px);
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+}
+.card > header, .card > section, .card > footer { padding: 0 20px; }
+.card > header { display: grid; gap: 4px; }
+.card > header h2, .card > header h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.card > header p { margin: 0; color: var(--text-muted); font-size: 14px; }
+.card > footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.input {
+  width: 100%; min-height: 36px; padding: 6px 12px; border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px);
+  background: var(--surface); color: var(--text); font-size: 14px;
+}
+textarea.input { min-height: 84px; resize: vertical; }
+.input::placeholder { color: var(--text-muted); }
+.input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.field { display: grid; gap: 6px; }
+.field label { font-size: 14px; font-weight: 500; }
+.field [role="alert"] { color: var(--danger); font-size: 13px; }
+
+dialog.dialog {
+  width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 32px); margin: auto; padding: 0;
+  border: 1px solid var(--border); border-radius: calc(var(--radius) + 4px);
+  background: var(--surface); color: var(--text); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+dialog.dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+dialog.dialog > div { display: grid; gap: 16px; padding: 24px; }
+dialog.dialog header { display: grid; gap: 4px; }
+dialog.dialog header h2 { margin: 0; font-size: 18px; font-weight: 600; }
+dialog.dialog header p { margin: 0; color: var(--text-muted); font-size: 14px; }
+dialog.dialog footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+.tabs { display: grid; gap: 12px; }
+.tabs > [role="tablist"] {
+  display: inline-flex; gap: 4px; width: fit-content; max-width: 100%; padding: 4px; overflow-x: auto;
+  border-radius: var(--radius); background: color-mix(in srgb, var(--text) 6%, var(--surface));
+}
+.tabs [role="tab"] {
+  padding: 6px 12px; border: 0; border-radius: calc(var(--radius) - 4px); background: transparent;
+  color: var(--text-muted); font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer;
+}
+.tabs [role="tab"][aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.tabs [role="tabpanel"][hidden] { display: none; }
+
+.accordion > details { border-bottom: 1px solid var(--border); }
+.accordion > details > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 0; font-weight: 500; list-style: none; cursor: pointer;
+}
+.accordion > details > summary::-webkit-details-marker { display: none; }
+.accordion > details > summary::after { content: "+"; color: var(--text-muted); font-size: 18px; line-height: 1; }
+.accordion > details[open] > summary::after { content: "\2212"; }
+.accordion > details > :not(summary) { margin: 0 0 14px; color: var(--text-muted); }
+
+.toaster {
+  position: fixed; right: 16px; bottom: 16px; z-index: 50; display: flex; flex-direction: column-reverse; gap: 8px;
+  width: min(360px, calc(100vw - 32px)); pointer-events: none;
+}
+.toaster .toast { pointer-events: auto; transition: opacity 200ms ease, transform 200ms ease; }
+.toaster .toast[aria-hidden="true"] { opacity: 0; transform: translateY(8px); }
+.toaster .toast-content {
+  padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); font-size: 13px;
+}
+.toaster .toast-content h2 { margin: 0 0 2px; font-size: 14px; font-weight: 600; }
+.toaster .toast-content p { margin: 0; color: var(--text-muted); }
+
+/* skipUI building blocks. */
+.skip-table-search { max-width: 320px; margin-bottom: 12px; }
+.skip-table-wrap { overflow-x: auto; }
+table.shell-table th[data-sort] { cursor: pointer; user-select: none; }
+table.shell-table th[aria-sort="ascending"]::after { content: " \25B2"; font-size: 9px; }
+table.shell-table th[aria-sort="descending"]::after { content: " \25BC"; font-size: 9px; }
+table.shell-table td.skip-table-empty { color: var(--text-muted); text-align: center; padding: 24px 0; }
+.skip-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 13px; color: var(--text-muted); }
+.toaster .toast[data-type="success"] .toast-content { border-left: 3px solid var(--success); }
+.toaster .toast[data-type="error"] .toast-content { border-left: 3px solid var(--danger); }
+
+</style>
+<script>
+/* Skip artifact shell — fixed helpers served beside every artifact. */
+(function () {
+  "use strict";
+
+  var fmt = {
+    num: function (v, opts) { return new Intl.NumberFormat("pt-BR", opts || {}).format(v); },
+    brl: function (v) { return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v); },
+    pct: function (v) { return new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 1 }).format(v); },
+    compact: function (v) { return new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 }).format(v); },
+    brlCompact: function (v) { return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: 1 }).format(v); }
+  };
+
+  // axisLabels formats the five y-axis ticks in the unit the chart declared
+  // (percent, BRL or plain numbers), compact so long values never clip, with
+  // the fewest decimals that still print every tick exactly (1,5 mi, not 2 mi).
+  function axisLabels(format, ticks) {
+    function at(digits) {
+      var opts = { notation: "compact", maximumFractionDigits: digits };
+      if (format === "pct") opts = { style: "percent", maximumFractionDigits: digits };
+      else if (format === "brl") opts = { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: digits };
+      var nf = new Intl.NumberFormat("pt-BR", opts);
+      return ticks.map(function (t) { return nf.format(t); });
+    }
+    for (var digits = 0; digits < 2; digits++) {
+      if (at(digits).join("|") === at(digits + 1).join("|")) return at(digits);
+    }
+    return at(2);
+  }
+
+  // yAxisPad formats the ticks and measures the left padding they need from
+  // the longest one; drawYAxis then draws the grid and the labels.
+  function yAxisPad(format, max) {
+    var labels = axisLabels(format, [0, max / 4, max / 2, (max * 3) / 4, max]);
+    var longest = labels.reduce(function (m, l) { return Math.max(m, l.length); }, 0);
+    return { labels: labels, padL: Math.max(40, Math.round(longest * 6.2) + 14) };
+  }
+  function drawYAxis(svg, axis, W, padR, padT, plotH) {
+    for (var g = 0; g <= 4; g++) {
+      var gy = padT + plotH - (plotH * g) / 4;
+      svg.appendChild(svgEl("line", { x1: axis.padL, y1: gy, x2: W - padR, y2: gy, stroke: "currentColor", "stroke-opacity": 0.08 }));
+      var lbl = svgEl("text", { x: axis.padL - 8, y: gy + 4, "text-anchor": "end", "font-size": 10, fill: mutedColor() });
+      lbl.textContent = axis.labels[g];
+      svg.appendChild(lbl);
+    }
+  }
+
+  // xLabelStep: show every k-th category label so labels never overlap, and
+  // always the last one (counted back from the end).
+  function xLabelStep(labels, step) {
+    var longest = labels.reduce(function (m, l) { return Math.max(m, String(l).length); }, 0);
+    return Math.max(1, Math.ceil((longest * 6.4 + 8) / Math.max(step, 1)));
+  }
+  function drawXLabel(svg, text, x, y, W, edgeGuard) {
+    var anchor = "middle";
+    var half = String(text).length * 3.2;
+    if (edgeGuard && x - half < 4) anchor = "start";
+    if (edgeGuard && x + half > W - 4) anchor = "end";
+    var tx = svgEl("text", { x: x, y: y, "text-anchor": anchor, "font-size": 11, fill: mutedColor() });
+    tx.textContent = text;
+    svg.appendChild(tx);
+  }
+  // categoryLines fits a bar's category name in its slot: one line, two lines
+  // split at a space, or cut with "…". A bar without its name can't be read, so
+  // categories are never skipped; null when the slot is too narrow for that.
+  function categoryLines(text, slot) {
+    var fit = Math.floor((slot - 6) / 6.4);
+    var s = String(text);
+    if (fit < 4) return null;
+    if (s.length <= fit) return [s];
+    var cut = function (t) { return t.length <= fit ? t : t.slice(0, fit - 1).trimEnd() + "…"; };
+    var best = -1;
+    for (var i = 0; i < s.length; i++) {
+      if (s[i] === " " && (best < 0 || Math.abs(s.length / 2 - i) < Math.abs(s.length / 2 - best))) best = i;
+    }
+    if (best < 0) return [cut(s)];
+    return [cut(s.slice(0, best)), cut(s.slice(best + 1))];
+  }
+  function legend(el, items) {
+    var box = document.createElement("div");
+    box.className = "chart-legend";
+    items.forEach(function (it) {
+      var row = document.createElement("span");
+      var dot = document.createElement("i");
+      dot.style.background = it.color;
+      row.appendChild(dot);
+      row.appendChild(document.createTextNode((it.label || "") + (it.value ? " " : "")));
+      if (it.value) {
+        var v = document.createElement("b");
+        v.textContent = it.value;
+        row.appendChild(v);
+      }
+      box.appendChild(row);
+    });
+    resolve(el).appendChild(box);
+  }
+  var seriesPalette = ["#1baf7a", "#eda100", "#e34948", "#4a3aa7", "#e87ba4", "#0ea5b7"];
+
+  // format accepts a function OR one of the fmt names ("num" | "brl" | "pct").
+  // A page's function may return nothing or throw: the chart prints its
+  // number instead of taking the rest of the page script down with it.
+  function coerceFormat(spec) {
+    if (typeof spec === "function") {
+      return function (v) {
+        try {
+          var out = spec(v);
+          return out == null ? "" : String(out);
+        } catch (e) {
+          return fmt.num(v);
+        }
+      };
+    }
+    if (typeof spec === "string" && fmt[spec]) return fmt[spec];
+    return function (v) { return fmt.num(v); };
+  }
+
+  function accent() {
+    return getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#2563eb";
+  }
+  function mutedColor() {
+    return getComputedStyle(document.documentElement).getPropertyValue("--text-muted").trim() || "#5b6472";
+  }
+  function svgEl(tag, attrs) {
+    var el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+  function frame(el, w, h) {
+    var svg = svgEl("svg", { viewBox: "0 0 " + w + " " + h, role: "img" });
+    el = resolve(el);
+    el.innerHTML = "";
+    el.appendChild(svg);
+    return svg;
+  }
+
+  // maxOf guards the axis scale: empty values would give -Infinity (truthy,
+  // so "|| 1" can't catch it) and a non-positive max would flip the chart.
+  // finite reads a chart value as a number, 0 when it is not one (NaN,
+  // Infinity, a stray string), so one bad value cannot blank the axis.
+  function finite(v) {
+    var n = +v;
+    return isFinite(n) ? n : 0;
+  }
+
+  function maxOf(values) {
+    var m = values.length ? Math.max.apply(null, values.map(finite)) : 0;
+    return m > 0 ? m : 1;
+  }
+
+  // labelsFor pads or trims the category names to the n points drawn: pages
+  // pass labels and values of different lengths, and one throw here loses
+  // every section the page renders after the chart.
+  function labelsFor(cfg, n) {
+    var out = [];
+    for (var i = 0; i < n; i++) out.push(cfg.labels && cfg.labels[i] != null ? String(cfg.labels[i]) : "");
+    return out;
+  }
+
+  // niceMax rounds the scale up so the four grid steps land on round values
+  // (1, 1.5, 2, 2.5, 3, 4, 5, 6 or 8 × 10^k) and the tick labels read exactly.
+  function niceMax(max) {
+    var raw = max / 4;
+    var mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    var res = raw / mag;
+    var steps = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+    var nice = steps.filter(function (s) { return s >= res - 1e-9; })[0];
+    return nice * mag * 4;
+  }
+
+  // bar(el, {labels:[], values:[], color?, format?}) — vertical bar chart.
+  function bar(el, cfg) {
+    var W = 640, H = 280, padB = 30, padT = 12, padR = 12;
+    var max = niceMax(maxOf(cfg.values));
+    var axis = yAxisPad(cfg.format, max);
+    var svg = frame(el, W, H);
+    var n = cfg.values.length;
+    var labels = labelsFor(cfg, n);
+    var plotW = W - axis.padL - padR;
+    var step = plotW / n, bw = Math.min(step * 0.62, 64);
+    var names = labels.map(function (l) { return categoryLines(l, step); });
+    var named = names.every(Boolean);
+    if (named && names.some(function (l) { return l.length > 1; })) padB = 42;
+    var plotH = H - padT - padB;
+    var color = cfg.color || accent();
+    var f = coerceFormat(cfg.format);
+    var every = xLabelStep(labels, step);
+    drawYAxis(svg, axis, W, padR, padT, plotH);
+    cfg.values.forEach(function (v, i) {
+      var bh = Math.max(0, (finite(v) / max) * plotH);
+      var x = axis.padL + i * step + (step - bw) / 2;
+      var y = padT + plotH - bh;
+      var r = svgEl("rect", { x: x, y: y, width: bw, height: bh, rx: 4, fill: (cfg.colors && cfg.colors[i]) || color });
+      var t = svgEl("title", {});
+      t.textContent = labels[i] + ": " + f(v);
+      r.appendChild(t);
+      svg.appendChild(r);
+      if (named) {
+        names[i].forEach(function (text, li) {
+          drawXLabel(svg, text, x + bw / 2, padT + plotH + 18 + li * 13, W, false);
+        });
+      } else if ((n - 1 - i) % every === 0) {
+        drawXLabel(svg, labels[i], x + bw / 2, H - 10, W, false);
+      }
+    });
+  }
+
+  // line(el, {labels:[], values:[] | series:[{label, values, color?}], color?, format?})
+  // — one line, or several series on one scale with a legend under the chart.
+  function line(el, cfg) {
+    var W = 640, H = 280, padB = 30, padT = 12, padR = 16;
+    var series = cfg.series && cfg.series.length
+      ? cfg.series
+      : [{ label: "", values: cfg.values || [], color: cfg.color }];
+    var all = [];
+    series.forEach(function (s) { all = all.concat(s.values || []); });
+    var max = niceMax(maxOf(all));
+    var axis = yAxisPad(cfg.format, max);
+    var svg = frame(el, W, H);
+    var n = series.reduce(function (m, s) { return Math.max(m, (s.values || []).length); }, 0);
+    var labels = labelsFor(cfg, n);
+    var plotW = W - axis.padL - padR, plotH = H - padT - padB;
+    var f = coerceFormat(cfg.format);
+    drawYAxis(svg, axis, W, padR, padT, plotH);
+    var xs = labels.map(function (_, i) { return axis.padL + (n === 1 ? plotW / 2 : (plotW * i) / (n - 1)); });
+    var every = xLabelStep(labels, n > 1 ? plotW / (n - 1) : plotW);
+    labels.forEach(function (label, i) {
+      if ((n - 1 - i) % every === 0) drawXLabel(svg, label, xs[i], H - 10, W, true);
+    });
+    var colors = series.map(function (s, si) {
+      return s.color || (si === 0 ? (cfg.color || accent()) : seriesPalette[(si - 1) % seriesPalette.length]);
+    });
+    series.forEach(function (s, si) {
+      var color = colors[si];
+      var pts = (s.values || []).map(function (v, i) { return [xs[i], padT + plotH - (finite(v) / max) * plotH]; });
+      var d = pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
+      svg.appendChild(svgEl("path", { d: d, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round" }));
+      pts.forEach(function (p, i) {
+        var c = svgEl("circle", { cx: p[0], cy: p[1], r: 3.5, fill: color });
+        var t = svgEl("title", {});
+        t.textContent = (s.label ? s.label + " · " : "") + labels[i] + ": " + f(s.values[i]);
+        c.appendChild(t);
+        svg.appendChild(c);
+      });
+    });
+    if (series.length > 1) {
+      legend(el, series.map(function (s, si) { return { label: s.label, color: colors[si] }; }));
+    }
+  }
+
+  // donut(el, {labels:[], values:[], colors?, format?, center?, centerLabel?, legend?})
+  // — donut with a short total in the centre (compact, in the declared unit)
+  // and, with legend: true, the labels and shares listed under it.
+  function donut(el, cfg) {
+    var W = 320, H = 280, cx = W / 2, cy = H / 2, R = 92, r = 58;
+    var svg = frame(el, W, H);
+    // At 100% of a wide container the donut outgrows the height pages give
+    // the box and spills over the next section: keep it at its own size.
+    svg.style.maxWidth = W + "px";
+    svg.style.margin = "0 auto";
+    var values = cfg.values.map(finite);
+    var labels = labelsFor(cfg, values.length);
+    var sum = values.reduce(function (a, b) { return a + b; }, 0);
+    var total = sum || 1;
+    var palette = cfg.colors || [accent()].concat(seriesPalette);
+    // The hover keeps the full value; the centre has room for a short one.
+    var full = coerceFormat(cfg.format);
+    var short = typeof cfg.format === "function" ? full : cfg.format === "brl" ? fmt.brlCompact : fmt.compact;
+    var a0 = -Math.PI / 2;
+    values.forEach(function (v, i) {
+      var a1 = a0 + (v / total) * Math.PI * 2;
+      var large = a1 - a0 > Math.PI ? 1 : 0;
+      var p = ["M", cx + R * Math.cos(a0), cy + R * Math.sin(a0),
+        "A", R, R, 0, large, 1, cx + R * Math.cos(a1), cy + R * Math.sin(a1),
+        "L", cx + r * Math.cos(a1), cy + r * Math.sin(a1),
+        "A", r, r, 0, large, 0, cx + r * Math.cos(a0), cy + r * Math.sin(a0), "Z"].join(" ");
+      var path = svgEl("path", { d: p, fill: palette[i % palette.length] });
+      var t = svgEl("title", {});
+      t.textContent = labels[i] + ": " + full(v) + " (" + fmt.pct(v / total) + ")";
+      path.appendChild(t);
+      svg.appendChild(path);
+      a0 = a1;
+    });
+    // A share chart has no total worth printing: without its own centre text
+    // the caption alone takes the middle.
+    var text = cfg.center != null ? String(cfg.center) : (cfg.format === "pct" ? "" : short(sum));
+    if (text) {
+      var size = text.length > 9 ? 14 : text.length > 7 ? 17 : 20;
+      var center = svgEl("text", { x: cx, y: cfg.centerLabel ? cy + 1 : cy + 6, "text-anchor": "middle", "font-size": size, "font-weight": 650, fill: "currentColor" });
+      center.textContent = text;
+      svg.appendChild(center);
+    }
+    if (cfg.centerLabel) {
+      var cap = svgEl("text", { x: cx, y: text ? cy + 19 : cy + 5, "text-anchor": "middle", "font-size": 11, fill: mutedColor() });
+      cap.textContent = cfg.centerLabel;
+      svg.appendChild(cap);
+    }
+    if (cfg.legend) {
+      legend(el, labels.map(function (label, i) {
+        return { label: label, color: palette[i % palette.length], value: fmt.pct(values[i] / total) };
+      }));
+    }
+  }
+
+  // ---- Page building blocks: what dashboards and small systems kept
+  // re-implementing — a searchable sortable table, a KPI row, tabs, toasts,
+  // dialogs, saved state and mock data. Every call is opt-in, so a page that
+  // brings its own versions keeps them.
+
+  function resolve(target) {
+    return typeof target === "string" ? document.querySelector(target) : target;
+  }
+
+  function node(tag, className, text) {
+    var el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text != null) el.textContent = text;
+    return el;
+  }
+
+  function isNumberColumn(col) {
+    return col.align === "right" || col.format === "num" || col.format === "brl" || col.format === "pct";
+  }
+
+  function cellText(col, row) {
+    var value = row[col.key];
+    if (value == null) return "";
+    return col.format ? coerceFormat(col.format)(value) : String(value);
+  }
+
+  function compareValues(a, b) {
+    if (typeof a === "number" && typeof b === "number") return a - b;
+    return String(a == null ? "" : a).localeCompare(String(b == null ? "" : b), "pt-BR", { numeric: true });
+  }
+
+  // table(el, {columns, rows, search?, pageSize?, empty?, onRowClick?}) — a
+  // table.shell-table with sortable headers, an optional search box and
+  // pager. A column is {key, label, format?, align?, sortable? (true),
+  // render?(value, row) returning a Node (data set as text); a returned string
+  // is written with innerHTML, so only for fixed markup with no data}. Plain
+  // values are always set as text.
+  // Returns {setRows, rows}.
+  function table(target, cfg) {
+    var root = resolve(target);
+    var cols = cfg.columns || [];
+    var pageSize = cfg.pageSize || 0;
+    var state = { rows: (cfg.rows || []).slice(), query: "", key: null, dir: 1, page: 0 };
+    root.innerHTML = "";
+    if (cfg.search) {
+      var search = node("input", "input skip-table-search");
+      search.type = "search";
+      search.placeholder = typeof cfg.search === "string" ? cfg.search : "Buscar…";
+      search.setAttribute("aria-label", search.placeholder);
+      search.addEventListener("input", function () {
+        state.query = search.value.trim().toLowerCase();
+        state.page = 0;
+        draw();
+      });
+      root.appendChild(search);
+    }
+    var tableEl = node("table", "shell-table");
+    var headRow = node("tr");
+    var heads = cols.map(function (col) {
+      var th = node("th", isNumberColumn(col) ? "num" : "", col.label == null ? col.key : col.label);
+      th.scope = "col";
+      if (col.sortable !== false) {
+        var toggle = function () {
+          state.dir = state.key === col.key ? -state.dir : 1;
+          state.key = col.key;
+          draw();
+        };
+        th.setAttribute("data-sort", col.key);
+        th.tabIndex = 0;
+        th.addEventListener("click", toggle);
+        th.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+        });
+      }
+      headRow.appendChild(th);
+      return th;
+    });
+    var thead = node("thead");
+    var tbody = node("tbody");
+    var wrap = node("div", "skip-table-wrap");
+    var pager = node("div", "skip-pager");
+    thead.appendChild(headRow);
+    tableEl.appendChild(thead);
+    tableEl.appendChild(tbody);
+    wrap.appendChild(tableEl);
+    root.appendChild(wrap);
+    if (pageSize) root.appendChild(pager);
+
+    function visibleRows() {
+      var rows = state.rows;
+      if (state.query) {
+        rows = rows.filter(function (row) {
+          return cols.some(function (col) { return cellText(col, row).toLowerCase().indexOf(state.query) >= 0; });
+        });
+      }
+      if (state.key) {
+        var key = state.key, dir = state.dir;
+        rows = rows.slice().sort(function (a, b) { return dir * compareValues(a[key], b[key]); });
+      }
+      return rows;
+    }
+
+    function drawRow(row) {
+      var tr = node("tr");
+      cols.forEach(function (col) {
+        var td = node("td", isNumberColumn(col) ? "num" : "");
+        if (!col.render) {
+          td.textContent = cellText(col, row);
+        } else {
+          var content = col.render(row[col.key], row);
+          if (content instanceof Node) td.appendChild(content);
+          else td.innerHTML = content == null ? "" : String(content);
+        }
+        tr.appendChild(td);
+      });
+      // The row stays a row (no role) and takes focus, so a keyboard reaches
+      // the same action; keys pressed on a control inside a cell are its own.
+      if (cfg.onRowClick) {
+        tr.style.cursor = "pointer";
+        tr.tabIndex = 0;
+        tr.addEventListener("click", function () { cfg.onRowClick(row); });
+        tr.addEventListener("keydown", function (e) {
+          if (e.target !== tr || (e.key !== "Enter" && e.key !== " ")) return;
+          e.preventDefault();
+          cfg.onRowClick(row);
+        });
+      }
+      return tr;
+    }
+
+    function pagerButton(label, disabled, step) {
+      var button = node("button", "btn", label);
+      button.type = "button";
+      button.setAttribute("data-variant", "outline");
+      button.setAttribute("data-size", "sm");
+      button.disabled = disabled;
+      button.addEventListener("click", function () { state.page += step; draw(); });
+      return button;
+    }
+
+    function draw() {
+      var rows = visibleRows();
+      heads.forEach(function (th, i) {
+        if (cols[i].key === state.key) th.setAttribute("aria-sort", state.dir > 0 ? "ascending" : "descending");
+        else th.removeAttribute("aria-sort");
+      });
+      var pages = pageSize ? Math.max(1, Math.ceil(rows.length / pageSize)) : 1;
+      state.page = Math.min(state.page, pages - 1);
+      var shown = pageSize ? rows.slice(state.page * pageSize, (state.page + 1) * pageSize) : rows;
+      tbody.innerHTML = "";
+      if (!shown.length) {
+        var empty = node("td", "skip-table-empty", cfg.empty || "Nenhum registro encontrado.");
+        empty.colSpan = cols.length;
+        tbody.appendChild(node("tr")).appendChild(empty);
+      }
+      shown.forEach(function (row) { tbody.appendChild(drawRow(row)); });
+      if (!pageSize) return;
+      pager.innerHTML = "";
+      var from = rows.length ? state.page * pageSize + 1 : 0;
+      pager.appendChild(node("span", "", from + "–" + Math.min(rows.length, (state.page + 1) * pageSize) + " de " + rows.length));
+      var nav = node("div", "row gap-2");
+      nav.appendChild(pagerButton("Anterior", state.page === 0, -1));
+      nav.appendChild(pagerButton("Próxima", state.page >= pages - 1, 1));
+      pager.appendChild(nav);
+    }
+
+    draw();
+    return {
+      setRows: function (rows) { state.rows = rows.slice(); draw(); },
+      rows: visibleRows
+    };
+  }
+
+  // kpis(el, [{label, value, format?, delta?, hint?}]) — KPI cards in a
+  // responsive grid; delta is a fraction (0.12 renders as ▲ 12%).
+  function kpis(target, items) {
+    var root = resolve(target);
+    root.innerHTML = "";
+    root.classList.add("shell-grid");
+    items.forEach(function (item) {
+      var card = node("div", "panel kpi");
+      card.appendChild(node("span", "kpi-label", item.label));
+      // Large money values go compact ("R$ 27,5 mi"): the full amount does
+      // not fit a KPI card at four per row.
+      var kpiFormat = item.format === "brl" && Math.abs(item.value) >= 1e6 ? fmt.brlCompact : (item.format ? coerceFormat(item.format) : null);
+      card.appendChild(node("span", "kpi-value", kpiFormat ? kpiFormat(item.value) : String(item.value)));
+      if (typeof item.delta === "number") {
+        var up = item.delta >= 0;
+        card.appendChild(node("span", "kpi-delta " + (up ? "up" : "down"), (up ? "▲ " : "▼ ") + fmt.pct(Math.abs(item.delta))));
+      }
+      if (item.hint) card.appendChild(node("span", "kpi-label", item.hint));
+      root.appendChild(card);
+    });
+  }
+
+  // badge(text, variant?) — a .badge node for table cells and lists;
+  // variant is "secondary" | "outline" | "destructive" (default: primary).
+  function badge(text, variant) {
+    var el = node("span", "badge", text);
+    if (variant) el.setAttribute("data-variant", variant);
+    return el;
+  }
+
+  // tabs(el) — wires one .tabs block: [role=tab] buttons inside
+  // [role=tablist], each with aria-controls naming its [role=tabpanel].
+  function tabs(target) {
+    var root = resolve(target);
+    var buttons = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
+    function select(chosen) {
+      buttons.forEach(function (b) {
+        var on = b === chosen;
+        b.setAttribute("aria-selected", on ? "true" : "false");
+        b.tabIndex = on ? 0 : -1;
+        var panel = document.getElementById(b.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !on;
+      });
+    }
+    buttons.forEach(function (b, i) {
+      b.addEventListener("click", function () { select(b); });
+      b.addEventListener("keydown", function (e) {
+        var step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!step) return;
+        var next = buttons[(i + step + buttons.length) % buttons.length];
+        next.focus();
+        select(next);
+      });
+    });
+    select(buttons.filter(function (b) { return b.getAttribute("aria-selected") === "true"; })[0] || buttons[0]);
+  }
+
+  // toast(message, {type?: "success" | "error", title?, duration?}) — a
+  // .toast in a shared .toaster at the bottom of the page.
+  function toast(message, opts) {
+    opts = opts || {};
+    var toaster = document.querySelector(".toaster") || document.body.appendChild(node("div", "toaster"));
+    var item = node("div", "toast");
+    item.setAttribute("role", opts.type === "error" ? "alert" : "status");
+    item.setAttribute("aria-hidden", "true");
+    if (opts.type) item.setAttribute("data-type", opts.type);
+    var content = node("div", "toast-content");
+    var section = node("section");
+    if (opts.title) section.appendChild(node("h2", "", opts.title));
+    section.appendChild(node("p", "", message));
+    content.appendChild(section);
+    item.appendChild(content);
+    toaster.appendChild(item);
+    requestAnimationFrame(function () { item.setAttribute("aria-hidden", "false"); });
+    setTimeout(function () {
+      item.setAttribute("aria-hidden", "true");
+      setTimeout(function () { item.remove(); }, 400);
+    }, opts.duration || 3000);
+  }
+
+  // Dialogs are native <dialog class="dialog">: a [data-dialog-open="id"]
+  // anywhere opens one, a [data-dialog-close] inside closes it, and a click on
+  // its backdrop closes it too. Plain dialog.showModal()/close() still work.
+  document.addEventListener("click", function (e) {
+    var target = e.target;
+    if (!(target instanceof Element)) return;
+    var opener = target.closest("[data-dialog-open]");
+    if (opener) {
+      var dialog = document.getElementById(opener.getAttribute("data-dialog-open"));
+      if (dialog && dialog.showModal && !dialog.open) dialog.showModal();
+      return;
+    }
+    var closer = target.closest("[data-dialog-close]");
+    if (closer && closer.closest("dialog")) {
+      closer.closest("dialog").close();
+      return;
+    }
+    if (target.tagName === "DIALOG" && target.classList.contains("dialog") && target.open) target.close();
+  });
+
+  // store(key, fallback) — JSON state in localStorage that never throws (a
+  // private window or a full quota falls back to memory): {get, set, update}.
+  function store(key, fallback) {
+    var memory;
+    // Set while the last write did not reach localStorage: what is stored
+    // there is older than memory until a write goes through again.
+    var unsaved = false;
+    var initial = function () { return fallback === undefined ? undefined : JSON.parse(JSON.stringify(fallback)); };
+    function get() {
+      if (!unsaved) {
+        try {
+          var raw = localStorage.getItem(key);
+          if (raw != null) return JSON.parse(raw);
+        } catch (e) { /* storage unavailable: memory below */ }
+      }
+      return memory !== undefined ? memory : initial();
+    }
+    function set(value) {
+      memory = value;
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        unsaved = false;
+      } catch (e) {
+        unsaved = true;
+      }
+      return value;
+    }
+    return { get: get, set: set, update: function (fn) { return set(fn(get())); } };
+  }
+
+  // mock — seeded random data, so a page asks for 90 days of numbers in one
+  // line instead of writing them out; the same seed gives the same data.
+  var FIRST = ["Ana", "Bruno", "Carla", "Diego", "Eduarda", "Felipe", "Gabriela", "Henrique", "Isabela", "João",
+    "Larissa", "Marcos", "Natália", "Otávio", "Paula", "Rafael", "Sofia", "Thiago", "Vanessa", "Lucas"];
+  var LAST = ["Silva", "Santos", "Oliveira", "Souza", "Pereira", "Costa", "Rodrigues", "Almeida", "Nascimento", "Lima",
+    "Araújo", "Fernandes", "Carvalho", "Gomes", "Martins", "Rocha", "Ribeiro", "Barbosa"];
+  var INITIALS = "ABCDEFGHIJLMNOPRSTV".split("");
+  var CITIES = ["São Paulo, SP", "Rio de Janeiro, RJ", "Belo Horizonte, MG", "Curitiba, PR", "Porto Alegre, RS",
+    "Salvador, BA", "Recife, PE", "Fortaleza, CE", "Brasília, DF", "Goiânia, GO", "Campinas, SP", "Florianópolis, SC",
+    "Manaus, AM", "Belém, PA", "Vitória, ES", "Natal, RN"];
+
+  function createMock(seed) {
+    var state = seed >>> 0;
+    var names = 0;
+    function random() {
+      state = (state + 0x6d2b79f5) >>> 0;
+      var t = state;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    function int(min, max) { return min + Math.floor(random() * (max - min + 1)); }
+    function pick(list) { return list[Math.floor(random() * list.length)]; }
+    var mock = {
+      seed: function (value) { state = value >>> 0; names = 0; return mock; },
+      random: random,
+      int: int,
+      float: function (min, max, decimals) {
+        var factor = Math.pow(10, decimals == null ? 2 : decimals);
+        return Math.round((min + random() * (max - min)) * factor) / factor;
+      },
+      pick: pick,
+      chance: function (p) { return random() < p; },
+      // There are 360 first/last pairs. A page that draws until the name is
+      // new (do { … } while (used.has(name))) froze the tab past them, so
+      // later draws widen the space: a second surname after 200 (6,480), a
+      // middle initial after 4,000.
+      name: function () {
+        names++;
+        var middle = names > 4000 ? pick(INITIALS) + ". " : "";
+        return pick(FIRST) + " " + middle + (names > 200 ? pick(LAST) + " " : "") + pick(LAST);
+      },
+      city: function () { return pick(CITIES); },
+      // series(n, {start, trend, noise, min, decimals}) — a walk: each value
+      // moves by trend (fraction per step) plus up to ±noise of itself.
+      series: function (n, opts) {
+        opts = opts || {};
+        var value = opts.start == null ? 100 : opts.start;
+        var factor = Math.pow(10, opts.decimals || 0);
+        var out = [];
+        for (var i = 0; i < n; i++) {
+          out.push(Math.max(opts.min == null ? 0 : opts.min, Math.round(value * factor) / factor));
+          value = value * (1 + (opts.trend || 0)) * (1 + (random() * 2 - 1) * (opts.noise == null ? 0.08 : opts.noise));
+        }
+        return out;
+      },
+      // dates(n, {end?, step?: "day" | "week" | "month"}) — ISO dates
+      // (YYYY-MM-DD), oldest first, ending at end (default: today).
+      dates: function (n, opts) {
+        opts = opts || {};
+        var end = opts.end ? new Date(opts.end) : new Date();
+        var out = [];
+        for (var i = n - 1; i >= 0; i--) {
+          var d = new Date(end.getTime());
+          if (opts.step === "month") d.setMonth(d.getMonth() - i);
+          else d.setDate(d.getDate() - i * (opts.step === "week" ? 7 : 1));
+          out.push(d.toISOString().slice(0, 10));
+        }
+        return out;
+      },
+      // rows(n, spec) — n objects; each spec value is a function(i), a list
+      // to pick from, or a constant.
+      rows: function (n, spec) {
+        var out = [];
+        for (var i = 0; i < n; i++) {
+          var row = {};
+          for (var key in spec) {
+            var value = spec[key];
+            row[key] = typeof value === "function" ? value(i) : Array.isArray(value) ? pick(value) : value;
+          }
+          out.push(row);
+        }
+        return out;
+      }
+    };
+    return mock;
+  }
+
+  window.skipShell = { fmt: fmt };
+  window.skipChart = { bar: bar, line: line, donut: donut };
+  window.skipUI = { table: table, kpis: kpis, badge: badge, tabs: tabs, toast: toast };
+  window.skipStore = store;
+  window.skipMock = createMock(20261022);
+})();
+
+</script>
+<style>
+:root {
+  --accent: #3b82f6;
+  --accent-text: #93c5fd;
+  --accent-contrast: #ffffff;
+  --bg: #1f2225;
+  --surface: rgba(255,255,255,0.06);
+  --text: #f3f4f6;
+  --text-muted: #9ca3af;
+  --border: rgba(255,255,255,0.10);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+body { background: linear-gradient(135deg,#1a1c1f 0%,#262a2e 100%); color: var(--text); min-height: 100vh; margin: 0; }
+.glass { background: rgba(255,255,255,0.06); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 6px 22px rgba(0,0,0,0.25); transition: transform .2s ease, box-shadow .2s ease; }
+.glass.hoverable:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0,0,0,0.35); }
+.hidden { display: none !important; }
+.view { display: none; }
+.view.active { display: block; animation: fade .35s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: none; } }
+.btn, button.btn { transition: transform .15s ease, filter .15s ease; }
+.btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+
+/* Login */
+#login-screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 200; padding: 16px; transition: opacity .5s ease, transform .5s ease; }
+#login-screen.leaving { opacity: 0; transform: scale(1.03); }
+.login-card { width: 100%; max-width: 380px; padding: 32px; text-align: center; }
+.brand-mark { width: 56px; height: 56px; border-radius: 14px; background: linear-gradient(135deg,#3b82f6,#1d4ed8); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; color: #fff; margin-bottom: 12px; box-shadow: 0 8px 20px rgba(59,130,246,.35); overflow: hidden; }
+.brand-mark img { width: 100%; height: 100%; object-fit: contain; }
+.brand-logo-img { max-width: 160px; max-height: 64px; object-fit: contain; display: block; margin: 0 auto 12px; }
+.logo-small { width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; }
+.logo-small img { width: 100%; height: 100%; object-fit: contain; }
+.eyebrow-pill { display: none !important; }
+.spinner { width: 22px; height: 22px; border: 3px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; display: inline-block; vertical-align: middle; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* App shell */
+#app { display: none; min-height: 100vh; }
+#app.visible { display: flex; }
+#sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 230px; padding: 16px 10px; z-index: 60; transition: width .25s ease; border-radius: 0; overflow: hidden; display: flex; flex-direction: column; gap: 6px; }
+#sidebar.collapsed { width: 66px; }
+#sidebar.collapsed > div:first-child { flex-direction: column; padding: 6px 0 14px; gap: 8px; }
+#sidebar.collapsed #toggle-sidebar { margin-left: 0; }
+#sidebar .nav-label { white-space: nowrap; transition: opacity .2s ease; }
+#sidebar.collapsed .nav-label { opacity: 0; width: 0; overflow: hidden; }
+.nav-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; cursor: pointer; color: var(--text-muted); background: none; border: 0; width: 100%; text-align: left; font-size: 14px; transition: background .2s ease, color .2s ease; }
+.nav-item:hover { background: rgba(255,255,255,.08); color: var(--text); }
+.nav-item.active { background: rgba(59,130,246,.2); color: #fff; }
+.nav-item svg { width: 20px; height: 20px; flex-shrink: 0; }
+#main { margin-left: 230px; flex: 1; padding: 22px 26px; transition: margin-left .25s ease; min-width: 0; }
+#main.collapsed { margin-left: 66px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.eyebrow-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; background: rgba(59,130,246,.18); color: var(--accent-text); font-size: 12px; font-weight: 600; }
+.muted { color: var(--text-muted); }
+.sub { color: var(--text-muted); font-size: 13px; margin: 4px 0 0; }
+.card-pad { padding: 18px; }
+.grid-kpi { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 14px; margin-bottom: 18px; }
+.kpi-val { font-size: 24px; font-weight: 700; margin-top: 4px; }
+.kpi-cap { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+.badge-s { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.b-blue { background: rgba(59,130,246,.22); color: #93c5fd; }
+.b-green { background: rgba(34,197,94,.2); color: #86efac; }
+.b-yellow { background: rgba(234,179,8,.2); color: #fde68a; }
+.b-red { background: rgba(239,68,68,.22); color: #fca5a5; }
+.b-gray { background: rgba(156,163,175,.2); color: #d1d5db; }
+table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.tbl th { text-align: left; padding: 9px 8px; color: var(--text-muted); font-weight: 600; border-bottom: 1px solid var(--border); cursor: pointer; white-space: nowrap; user-select: none; }
+table.tbl td { padding: 9px 8px; border-bottom: 1px solid rgba(255,255,255,.05); white-space: nowrap; }
+table.tbl tr:hover td { background: rgba(255,255,255,.03); }
+.table-wrap { overflow-x: auto; }
+.row-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+.row-actions button { font-size: 12px; padding: 4px 7px; }
+.field-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 12px; }
+.field label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+.field .help { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+.input-s { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: rgba(0,0,0,.25); color: var(--text); font-size: 14px; box-sizing: border-box; }
+.input-s option { background: #262a2e; }
+.input-s:user-invalid { border-color: #ef4444; }
+.section-title { font-size: 15px; font-weight: 700; margin: 0 0 4px; }
+.section-sub { font-size: 12px; color: var(--text-muted); margin: 0 0 12px; }
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.toolbar .input-s { width: auto; min-width: 150px; flex: 1 1 150px; }
+.btn-p { background: linear-gradient(135deg,#3b82f6,#2563eb); color: #fff; border: 0; padding: 9px 16px; border-radius: 9px; cursor: pointer; font-weight: 600; font-size: 13px; }
+.btn-s { background: rgba(255,255,255,.1); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 9px; cursor: pointer; font-size: 13px; }
+.btn-d { background: rgba(239,68,68,.18); color: #fca5a5; border: 1px solid rgba(239,68,68,.35); padding: 8px 14px; border-radius: 9px; cursor: pointer; font-size: 13px; }
+.btn-g { background: none; color: var(--text-muted); border: 0; padding: 6px 8px; border-radius: 8px; cursor: pointer; font-size: 12px; }
+.btn-g:hover { color: var(--text); background: rgba(255,255,255,.08); }
+.btn-p:hover, .btn-s:hover, .btn-d:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.toggle-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); }
+
+/* Timeline */
+.timeline { position: relative; padding-left: 26px; }
+.timeline::before { content: ""; position: absolute; left: 9px; top: 6px; bottom: 6px; width: 2px; background: rgba(255,255,255,.12); }
+.tl-step { position: relative; padding: 8px 0 14px; cursor: pointer; }
+.tl-dot { position: absolute; left: -26px; top: 10px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid; background: #1f2225; display: flex; align-items: center; justify-content: center; font-size: 10px; }
+.tl-dot.done { border-color: #22c55e; color: #22c55e; }
+.tl-dot.prog { border-color: #3b82f6; color: #3b82f6; }
+.tl-dot.wait { border-color: #eab308; color: #eab308; }
+.tl-dot.late { border-color: #ef4444; color: #ef4444; }
+.tl-dot.none { border-color: #6b7280; color: #6b7280; }
+.tl-step:hover .tl-name { color: #fff; }
+.tl-name { font-weight: 600; font-size: 13px; }
+.tl-meta { font-size: 12px; color: var(--text-muted); }
+
+/* Side panel */
+#side-panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px,100%); z-index: 90; transform: translateX(105%); transition: transform .3s ease; overflow-y: auto; padding: 20px; border-radius: 0; }
+#side-panel.open { transform: translateX(0); }
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 80; display: none; }
+.overlay.show { display: block; animation: fade .25s ease; }
+
+/* Dialogs */
+dialog.dlg { background: #262a2e; color: var(--text); border: 1px solid var(--border); border-radius: 14px; padding: 0; width: min(640px,94vw); max-height: 88vh; box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+dialog.dlg::backdrop { background: rgba(0,0,0,.55); }
+dialog.dlg[open] { animation: fade .25s ease; }
+.dlg-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.dlg-body { padding: 18px 20px; overflow-y: auto; max-height: 64vh; }
+.dlg-foot { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+/* Toasts */
+#toasts { position: fixed; bottom: 18px; right: 18px; z-index: 300; display: flex; flex-direction: column; gap: 8px; }
+.toast { padding: 10px 14px; border-radius: 10px; font-size: 13px; color: #fff; background: rgba(38,42,46,.95); border: 1px solid var(--border); box-shadow: 0 6px 18px rgba(0,0,0,.4); animation: fade .3s ease; max-width: 320px; }
+.toast.ok { border-left: 4px solid #22c55e; }
+.toast.err { border-left: 4px solid #ef4444; }
+
+/* Assistant */
+#assist-fab { position: fixed; right: 18px; bottom: 18px; width: 54px; height: 54px; border-radius: 50%; border: 0; background: linear-gradient(135deg,#3b82f6,#1d4ed8); color: #fff; cursor: pointer; z-index: 150; box-shadow: 0 8px 22px rgba(59,130,246,.45); display: flex; align-items: center; justify-content: center; transition: transform .2s ease; }
+#assist-fab:hover { transform: scale(1.07); }
+#assist-panel { position: fixed; right: 18px; bottom: 84px; width: min(370px, calc(100vw - 36px)); height: 460px; z-index: 150; display: none; flex-direction: column; padding: 0; overflow: hidden; }
+#assist-panel.open { display: flex; animation: fade .25s ease; }
+.chat-log { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.msg { max-width: 88%; padding: 8px 11px; border-radius: 10px; font-size: 13px; line-height: 1.4; white-space: pre-line; }
+.msg.bot { background: rgba(255,255,255,.08); align-self: flex-start; }
+.msg.user { background: rgba(59,130,246,.3); align-self: flex-end; }
+.chat-input { display: flex; gap: 6px; padding: 10px; border-top: 1px solid var(--border); }
+.mic-btn { background: rgba(255,255,255,.1); border: 1px solid var(--border); color: var(--text); border-radius: 9px; padding: 0 11px; cursor: pointer; }
+.mic-btn.rec { background: rgba(239,68,68,.35); }
+.confirm-box { background: rgba(59,130,246,.12); border: 1px solid rgba(59,130,246,.35); border-radius: 10px; padding: 10px; font-size: 12px; }
+
+/* Kanban */
+.kanban { display: grid; grid-template-columns: repeat(5, minmax(190px,1fr)); gap: 12px; overflow-x: auto; }
+.kcol { padding: 10px; min-height: 180px; }
+.kcard { padding: 10px; margin-top: 8px; font-size: 13px; cursor: pointer; }
+.kcard .due-late { color: #fca5a5; font-size: 11px; font-weight: 600; }
+.kcard .due-soon { color: #fde68a; font-size: 11px; font-weight: 600; }
+
+/* Agenda */
+.cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 6px; }
+.cal-day { min-height: 84px; padding: 6px; border-radius: 10px; background: rgba(255,255,255,.04); border: 1px solid var(--border); font-size: 12px; overflow: hidden; }
+.cal-day.today { border-color: #3b82f6; }
+.cal-day.other { opacity: .4; }
+.cal-ev { display: block; margin-top: 3px; padding: 2px 5px; border-radius: 5px; background: rgba(59,130,246,.25); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-ev.prazo { background: rgba(239,68,68,.25); }
+.cal-ev.entrega { background: rgba(34,197,94,.25); }
+.agenda-item { padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.04); border: 1px solid var(--border); margin-bottom: 8px; }
+
+/* Projects */
+.prog-bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; margin: 8px 0; }
+.prog-bar > span { display: block; height: 100%; background: linear-gradient(90deg,#3b82f6,#22c55e); transition: width .4s ease; }
+.task-line { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 4px 0; }
+
+/* Calculators */
+.calc-card { padding: 18px; position: relative; }
+.calc-card .tag { position: absolute; top: 14px; right: 14px; }
+
+/* Dashboard */
+.dash-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: 14px; transition: filter .3s ease; }
+.dash-grid.blurred { filter: blur(3px); opacity: .45; pointer-events: none; }
+.dash-card { padding: 16px; cursor: pointer; }
+.dash-expanded { grid-column: 1 / -1; width: 58%; margin: 0 auto; padding: 22px; }
+.spark { width: 100%; height: 40px; margin-top: 6px; }
+.dash-overlay { position: fixed; inset: 0; background: rgba(10,12,14,.55); backdrop-filter: blur(4px); z-index: 70; display: none; }
+.dash-overlay.show { display: block; animation: fade .3s ease; }
+.dash-focus { position: relative; z-index: 75; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  #sidebar { width: 66px; }
+  #sidebar .nav-label { opacity: 0; width: 0; overflow: hidden; }
+  #sidebar.expanded { width: 230px; }
+  #sidebar.expanded .nav-label { opacity: 1; width: auto; }
+  #main { margin-left: 66px; padding: 16px; }
+  #main.collapsed { margin-left: 66px; }
+  .kanban { grid-template-columns: repeat(5, 230px); }
+  .dash-expanded { width: 100%; }
+}
+@media (max-width: 600px) {
+  #sidebar { display: none; }
+  #main, #main.collapsed { margin-left: 0; padding: 14px 12px 90px; }
+  #mobile-nav { display: flex !important; }
+  .cal-day { min-height: 60px; font-size: 10px; }
+}
+#mobile-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 100; padding: 6px; border-radius: 0; gap: 2px; justify-content: space-around; overflow-x: auto; }
+#mobile-nav button { background: none; border: 0; color: var(--text-muted); font-size: 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 6px; cursor: pointer; min-width: 48px; }
+#mobile-nav button.active { color: #fff; }
+#mobile-nav svg { width: 20px; height: 20px; }
+@media print { #sidebar, #assist-fab, #assist-panel, .toolbar, .row-actions, #mobile-nav { display: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="glass login-card">
+    <div id="login-logo"><div class="brand-mark">AV</div></div>
+    <h1 style="margin:0;font-size:22px;">Aços Vital</h1>
+    <p class="sub">Central de Trabalho</p>
+    <div style="text-align:left;margin-top:22px;" class="field">
+      <label for="login-code">Código de acesso</label>
+      <input class="input-s" id="login-code" type="password" inputmode="numeric" autocomplete="one-time-code" placeholder="Digite o código">
+      <div class="help">Demonstração: código 1234. Altere em Configurações.</div>
+      <div class="help" id="login-err" style="color:#fca5a5;display:none;">Código inválido. Tente novamente.</div>
+    </div>
+    <label class="toggle-row" style="margin:14px 0;"><input type="checkbox" id="login-keep"> Manter sessão</label>
+    <button class="btn-p" id="login-btn" style="width:100%;">Entrar</button>
+    <p class="sub" style="margin-top:14px;">Ambiente de demonstração — autenticação real exige backend.</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <aside id="sidebar" class="glass">
+    <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 14px;">
+      <div id="sb-logo" class="logo-small brand-mark" style="width:36px;height:36px;font-size:14px;margin:0;border-radius:10px;">AV</div>
+      <div class="nav-label" style="font-weight:700;">Aços Vital</div>
+      <button class="btn-g" id="toggle-sidebar" title="Recolher/expandir menu" aria-label="Recolher ou expandir menu" style="margin-left:auto;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="width:18px;height:18px;"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+    <nav id="nav" style="display:flex;flex-direction:column;gap:4px;"></nav>
+    <div style="margin-top:auto;">
+      <button class="nav-item" id="logout-btn"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="width:20px;height:20px;"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg></span><span class="nav-label">Sair</span></button>
+    </div>
+  </aside>
+
+  <nav id="mobile-nav" class="glass"></nav>
+
+  <main id="main">
+    <!-- VENDAS -->
+    <section class="view" id="view-vendas">
+      <div class="topbar">
+        <div><span class="eyebrow-pill">Comercial</span><h2 style="margin:6px 0 0;font-size:22px;">Vendas / Pedidos</h2><p class="sub">Acompanhe cada pedido da PO à entrega. Clique numa linha para ver a linha do tempo.</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-s" data-export-csv="pedidos">Exportar CSV</button>
+          <button class="btn-p" id="btn-add-pedido">+ ADICIONAR PEDIDO</button>
+        </div>
+      </div>
+      <div class="grid-kpi" id="kpi-pedidos"></div>
+      <div class="glass card-pad">
+        <div class="toolbar">
+          <input class="input-s" id="f-search" type="search" placeholder="Pesquisar cliente, número, PO ou item">
+          <select class="input-s" id="f-situacao"></select>
+          <select class="input-s" id="f-tipo"><option value="">Todos os tipos</option><option>Fabricação</option><option>Revenda</option></select>
+          <select class="input-s" id="f-cat"></select>
+          <select class="input-s" id="f-periodo"><option value="">Qualquer período</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="365">Último ano</option></select>
+          <button class="btn-g" id="f-clear">Limpar filtros</button>
+        </div>
+        <p class="sub" id="pedidos-count" style="margin-bottom:8px;"></p>
+        <div class="table-wrap">
+          <table class="tbl" id="tbl-pedidos">
+            <thead><tr>
+              <th data-sort="numero">Nº pedido</th><th data-sort="po">PO</th><th data-sort="cliente">Cliente</th><th data-sort="responsavel">Responsável</th>
+              <th data-sort="categoria">Categoria</th><th data-sort="valor">Valor total</th><th data-sort="moeda">Moeda</th><th data-sort="situacao">Situação</th>
+              <th data-sort="tipo">Tipo</th><th data-sort="unidade">Unidade</th><th data-sort="prazo">Prazo</th><th data-sort="entrada">Entrada</th><th>Ações</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <footer class="shell-footer muted" style="font-size:12px;margin-top:18px;">Aços Vital • Central de Trabalho • Dados salvos localmente neste navegador.</footer>
+    </section>
+
+    <!-- AFAZERES -->
+    <section class="view" id="view-afazeres">
+      <div class="topbar">
+        <div><span class="eyebrow-pill">Produtividade</span><h2 style="margin:6px 0 0;font-size:22px;">Afazeres</h2><p class="sub">Organize tarefas por status. Vencidas aparecem em vermelho, próximas em amarelo.</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-s" data-export-csv="tarefas">Exportar CSV</button>
+          <button class="btn-s" id="tarefa-view-toggle">Alternar Lista / Kanban</button>
+          <button class="btn-p" id="btn-add-tarefa">+ Nova tarefa</button>
+        </div>
+      </div>
+      <div class="grid-kpi" id="kpi-tarefas"></div>
+      <div class="glass card-pad" id="tarefas-list-wrap">
+        <div class="toolbar">
+          <select class="input-s" id="t-status"></select>
+          <select class="input-s" id="t-prio"><option value="">Qualquer prioridade</option><option>Alta</option><option>Média</option><option>Baixa</option></select>
+        </div>
+        <div class="table-wrap"><table class="tbl" id="tbl-tarefas"><thead><tr><th>Tarefa</th><th>Categoria</th><th>Prioridade</th><th>Vencimento</th><th>Status</th><th>Pedido</th><th>Ações</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="kanban hidden" id="tarefas-kanban"></div>
+    </section>
+
+    <!-- AGENDA -->
+    <section class="view" id="view-agenda">
+      <div class="topbar">
+        <div><span class="eyebrow-pill">Compromissos</span><h2 style="margin:6px 0 0;font-size:22px;">Agenda</h2><p class="sub">Prazos de pedidos entram automaticamente no calendário.</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-s" id="ag-prev">◀</button>
+          <button class="btn-s" id="ag-today">Hoje</button>
+          <button class="btn-s" id="ag-next">▶</button>
+          <select class="input-s" id="ag-view" style="width:auto;"><option value="mes">Mensal</option><option value="semana">Semanal</option><option value="dia">Diária</option></select>
+          <button class="btn-p" id="btn-add-agenda">+ Compromisso</button>
+        </div>
+      </div>
+      <div class="grid-kpi" id="kpi-agenda"></div>
+      <div class="glass card-pad">
+        <h3 class="section-title" id="ag-title"></h3>
+        <p class="section-sub" id="ag-sub"></p>
+        <div id="ag-body"></div>
+      </div>
+      <div class="glass card-pad" style="margin-top:14px;">
+        <h3 class="section-title">Próximos compromissos</h3>
+        <p class="section-sub">Alerta para eventos nas próximas 48 horas.</p>
+        <div id="ag-next-list"></div>
+      </div>
+    </section>
+
+    <!-- PROJETOS -->
+    <section class="view" id="view-projetos">
+      <div class="topbar">
+        <div><span class="eyebrow-pill">Execução</span><h2 style="margin:6px 0 0;font-size:22px;">Projetos</h2><p class="sub">Cada projeto reúne tarefas simples e mostra o avanço.</p></div>
+        <button class="btn-p" id="btn-add-projeto">+ Novo projeto</button>
+      </div>
+      <div class="grid-kpi" id="kpi-projetos"></div>
+      <div id="projetos-grid" class="grid-kpi"></div>
+    </section>
+
+    <!-- CALCULADORAS -->
+    <section class="view" id="view-calc">
+      <div class="topbar">
+        <div><span class="eyebrow-pill">Ferramentas</span><h2 style="margin:6px 0 0;font-size:22px;">Calculadoras</h2><p class="sub">Ferramentas técnicas planejadas para as próximas versões.</p></div>
+      </div>
+      <div class="grid-kpi" id="calc-grid"></div>
+    </section>
+
+    <!-- CONFIGURAÇÕES -->
+    <section class="view" id="view-config">
+      <div class="topbar">
+        <div><span class="eyebrow-pill">Sistema</span><h2 style="margin:6px 0 0;font-size:22px;">Configurações</h2><p class="sub">Dados do usuário, listas editáveis e backup.</p></div>
+      </div>
+      <div class="grid-kpi" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));">
+        <div class="glass card-pad">
+          <h3 class="section-title">Dados do usuário</h3>
+          <p class="section-sub">Quem aparece como responsável nos pedidos.</p>
+          <div class="field"><label for="cfg-nome">Nome</label><input class="input-s" id="cfg-nome"></div>
+          <div class="field" style="margin-top:10px;"><label for="cfg-email">E-mail</label><input class="input-s" id="cfg-email" type="email"></div>
+          <button class="btn-p" id="cfg-save-user" style="margin-top:12px;">Salvar dados</button>
+        </div>
+        <div class="glass card-pad">
+          <h3 class="section-title">Código de acesso</h3>
+          <p class="section-sub">Código de demonstração padrão: 1234.</p>
+          <p class="sub" id="cfg-backend-notice" style="color:var(--warning);">Conexão Supabase configurada. Ainda é preciso publicar as funções e criar as tabelas.</p>
+          <div class="field"><label for="cfg-code">Novo código</label><input class="input-s" id="cfg-code" type="password" inputmode="numeric" placeholder="Mínimo 4 dígitos"><div class="help">Atenção: a autenticação real exige backend. Este código é apenas uma configuração local da demonstração.</div></div>
+          <button class="btn-p" id="cfg-save-code" style="margin-top:12px;">Alterar código</button>
+        </div>
+        <div class="glass card-pad">
+          <h3 class="section-title">Aparência</h3>
+          <p class="section-sub">Logo exibida na barra lateral e na tela de login (PNG, JPG ou SVG).</p>
+          <div class="field"><label for="cfg-logo">Enviar logo</label><input class="input-s" id="cfg-logo" type="file" accept="image/png,image/jpeg,image/svg+xml"></div>
+          <button class="btn-s" id="cfg-logo-remove" style="margin-top:10px;">Remover logo</button>
+        </div>
+        <div class="glass card-pad" id="install-card" style="display:none;">
+          <h3 class="section-title">Instalar aplicativo</h3>
+          <p class="section-sub">Adicione a Central de Trabalho à tela inicial do celular.</p>
+          <button class="btn-p" id="btn-install" style="display:none;">Instalar na tela inicial</button>
+          <p class="sub" id="install-ios" style="display:none;">Toque em Compartilhar e depois em Adicionar à Tela de Início.</p>
+        </div>
+        <div class="glass card-pad">
+          <h3 class="section-title">Notificações</h3>
+          <p class="section-sub">Avisos de alerta exibidos no painel.</p>
+          <label class="toggle-row"><input type="checkbox" id="cfg-notif-late" checked> Alertar pedidos atrasados</label>
+          <label class="toggle-row" style="margin-top:8px;"><input type="checkbox" id="cfg-notif-agenda" checked> Alertar compromissos próximos</label>
+        </div>
+        <div class="glass card-pad">
+          <h3 class="section-title">Backup e dados</h3>
+          <p class="section-sub">Exporte, importe ou restaure os dados de exemplo.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-s" id="cfg-export-json">Exportar backup JSON</button>
+            <button class="btn-s" id="cfg-import-json">Importar backup JSON</button>
+            <button class="btn-s" data-export-csv="pedidos">Exportar CSV</button>
+            <button class="btn-d" id="cfg-restore">Restaurar dados de exemplo</button>
+          </div>
+          <input type="file" id="cfg-file" accept="application/json" class="hidden">
+        </div>
+      </div>
+      <div class="glass card-pad" style="margin-top:14px;">
+        <h3 class="section-title">Backend</h3>
+        <p class="section-sub">Conexão com o Supabase e o assistente de IA (Google Gemini).</p>
+        <div class="field"><label for="cfg-supa-url">URL do projeto Supabase</label><input class="input-s" id="cfg-supa-url" type="url" autocomplete="off" value="https://ivdmhufktppvctgkwkda.supabase.co"></div>
+        <div class="field" style="margin-top:10px;"><label for="cfg-supa-key">Chave anon (public)</label><input class="input-s" id="cfg-supa-key" type="text" autocomplete="off" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml2ZG1odWZrdHBwdmN0Z2t3a2RhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNjkwNTIsImV4cCI6MjExMTc0NTA1Mn0.fLvyunVumHynqm642gPo-W2LDE90tIum9bicAayO4Wg"></div>
+        <h4 class="section-title" style="margin-top:14px;">Instalação do backend</h4>
+        <p class="section-sub">A chave da API do Google Gemini nunca fica nesta página. Cadastre-a como segredo no servidor: Supabase › Edge Functions › Secrets, nome <strong>GEMINI_API_KEY</strong>. Depois publique a função <strong>assistente</strong>, que chama a API do Google Gemini usando esse segredo.</p>
+      </div>
+      <div class="glass card-pad" style="margin-top:14px;">
+        <h3 class="section-title">Listas editáveis</h3>
+        <p class="section-sub">Adicione ou remova itens das listas usadas nos formulários.</p>
+        <div class="field-grid" id="cfg-lists"></div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section class="view" id="view-dashboard">
+      <div class="topbar">
+        <div><span class="eyebrow-pill">Visão geral</span><h2 style="margin:6px 0 0;font-size:22px;">Dashboard</h2><p class="sub">Todos os números vêm dos pedidos e tarefas salvos. Clique num card para detalhar.</p></div>
+      </div>
+      <div class="dash-grid" id="dash-grid"></div>
+      <div class="glass card-pad" style="margin-top:18px;">
+        <h3 class="section-title">Pedidos recentes</h3>
+        <p class="section-sub">Lista resumida: número, cliente, valor, situação e prazo.</p>
+        <div class="table-wrap"><table class="tbl" id="tbl-dash"><thead><tr><th>Nº</th><th>Cliente</th><th>Valor</th><th>Situação</th><th>Prazo</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div id="dash-overlay" class="dash-overlay"></div>
+
+<!-- Side panel: order details -->
+<aside id="side-panel" class="glass">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <div><span class="eyebrow-pill" id="sp-eyebrow">Pedido</span><h3 id="sp-title" style="margin:6px 0 0;font-size:18px;"></h3></div>
+    <button class="btn-g" id="sp-close" aria-label="Fechar painel">✕</button>
+  </div>
+  <div id="sp-body"></div>
+</aside>
+
+<!-- Dialog: order form -->
+<dialog class="dlg" id="dlg-pedido">
+  <form id="form-pedido" novalidate>
+    <div class="dlg-head"><h3 id="dlg-pedido-title" style="margin:0;font-size:16px;">Novo pedido</h3><button type="button" class="btn-g" data-close>✕</button></div>
+    <div class="dlg-body">
+      <h4 class="section-title">Identificação</h4><p class="section-sub">Dados que identificam o pedido no sistema e no cliente.</p>
+      <div class="field-grid">
+        <div class="field"><label for="p-numero">Número do pedido *</label><input class="input-s" id="p-numero" required><div class="help">Ex.: 30297</div></div>
+        <div class="field"><label for="p-po">Número da PO</label><input class="input-s" id="p-po"></div>
+        <div class="field"><label for="p-podata">Data da PO</label><input class="input-s" id="p-podata" type="date"></div>
+        <div class="field"><label for="p-entrada">Data de entrada *</label><input class="input-s" id="p-entrada" type="date" required></div>
+        <div class="field"><label for="p-cliente">Cliente *</label><input class="input-s" id="p-cliente" required placeholder="Razão social"></div>
+        <div class="field"><label for="p-resp">Responsável</label><input class="input-s" id="p-resp" placeholder="Nome do vendedor"></div>
+      </div>
+      <div class="field" style="margin-top:10px;"><label for="p-obs">Observações</label><textarea class="input-s" id="p-obs" rows="2"></textarea></div>
+
+      <h4 class="section-title" style="margin-top:18px;">Comercial</h4><p class="section-sub">Itens, valores e condições negociadas.</p>
+      <div class="field-grid">
+        <div class="field"><label for="p-cat">Categoria *</label><select class="input-s" id="p-cat"></select></div>
+        <div class="field"><label for="p-desc">Descrição geral *</label><input class="input-s" id="p-desc" required placeholder="Ex.: Tubo redondo sem costura"></div>
+        <div class="field"><label for="p-qtd">Quantidade *</label><input class="input-s" id="p-qtd" type="number" min="0" step="any" required></div>
+        <div class="field"><label for="p-um">Unidade de medida</label><select class="input-s" id="p-um"><option>un</option><option>m</option><option>m²</option><option>kg</option><option>t</option></select></div>
+        <div class="field"><label for="p-vu">Valor unitário *</label><input class="input-s" id="p-vu" type="number" min="0" step="0.01" required></div>
+        <div class="field"><label for="p-vt">Valor total (calculado)</label><input class="input-s" id="p-vt" readonly></div>
+        <div class="field"><label for="p-moeda">Moeda</label><select class="input-s" id="p-moeda"><option>BRL</option><option>USD</option><option>EUR</option></select></div>
+        <div class="field"><label for="p-prazo">Prazo negociado *</label><input class="input-s" id="p-prazo" type="date" required></div>
+        <div class="field"><label for="p-pag">Condição de pagamento</label><input class="input-s" id="p-pag" placeholder="Ex.: 30 dias"></div>
+        <div class="field"><label for="p-tipo">Tipo de operação *</label><select class="input-s" id="p-tipo"><option>Fabricação</option><option>Revenda</option></select></div>
+        <div class="field"><label for="p-unidade">Unidade</label><select class="input-s" id="p-unidade"></select></div>
+        <div class="field"><label for="p-sit">Situação</label><select class="input-s" id="p-sit"></select></div>
+      </div>
+
+      <h4 class="section-title" style="margin-top:18px;">Documentação</h4><p class="section-sub">Marque o estado de cada documento e registre referências dos arquivos.</p>
+      <div id="p-docs" class="field-grid"></div>
+      <div class="field" style="margin-top:10px;"><label for="p-arq">Arquivos / referências</label><input class="input-s" id="p-arq" placeholder="Ex.: OC_4515770961.pdf; desenho_rev2.dwg"><div class="help">Separe os nomes por ponto e vírgula.</div></div>
+    </div>
+    <div class="dlg-foot"><button type="button" class="btn-s" data-close>Cancelar</button><button type="submit" class="btn-p">Salvar pedido</button></div>
+  </form>
+</dialog>
+
+<!-- Dialog: tarefa -->
+<dialog class="dlg" id="dlg-tarefa">
+  <form id="form-tarefa" novalidate>
+    <div class="dlg-head"><h3 id="dlg-tarefa-title" style="margin:0;font-size:16px;">Nova tarefa</h3><button type="button" class="btn-g" data-close>✕</button></div>
+    <div class="dlg-body">
+      <div class="field-grid">
+        <div class="field"><label for="t-nome">Nome *</label><input class="input-s" id="t-nome" required></div>
+        <div class="field"><label for="t-cat2">Categoria</label><select class="input-s" id="t-cat2"></select></div>
+        <div class="field"><label for="t-prio2">Prioridade</label><select class="input-s" id="t-prio2"><option>Alta</option><option selected>Média</option><option>Baixa</option></select></div>
+        <div class="field"><label for="t-venc">Vencimento *</label><input class="input-s" id="t-venc" type="date" required></div>
+        <div class="field"><label for="t-status2">Status</label><select class="input-s" id="t-status2"></select></div>
+        <div class="field"><label for="t-cliente">Cliente</label><input class="input-s" id="t-cliente"></div>
+        <div class="field"><label for="t-pedido">Pedido relacionado</label><select class="input-s" id="t-pedido"></select></div>
+        <div class="field"><label for="t-proj">Projeto relacionado</label><select class="input-s" id="t-proj"></select></div>
+      </div>
+      <div class="field" style="margin-top:10px;"><label for="t-desc">Descrição</label><textarea class="input-s" id="t-desc" rows="2"></textarea></div>
+      <div class="field" style="margin-top:10px;"><label for="t-obs">Observações</label><textarea class="input-s" id="t-obs" rows="2"></textarea></div>
+    </div>
+    <div class="dlg-foot"><button type="button" class="btn-s" data-close>Cancelar</button><button type="submit" class="btn-p">Salvar tarefa</button></div>
+  </form>
+</dialog>
+
+<!-- Dialog: compromisso -->
+<dialog class="dlg" id="dlg-agenda">
+  <form id="form-agenda" novalidate>
+    <div class="dlg-head"><h3 id="dlg-agenda-title" style="margin:0;font-size:16px;">Novo compromisso</h3><button type="button" class="btn-g" data-close>✕</button></div>
+    <div class="dlg-body">
+      <div class="field-grid">
+        <div class="field"><label for="a-titulo">Título *</label><input class="input-s" id="a-titulo" required></div>
+        <div class="field"><label for="a-tipo">Tipo</label><select class="input-s" id="a-tipo"><option>Reunião</option><option>Visita</option><option>Follow-up</option><option>Ligação</option><option>Prazo de pedido</option><option>Entrega prevista</option><option>Outro</option></select></div>
+        <div class="field"><label for="a-data">Data *</label><input class="input-s" id="a-data" type="date" required></div>
+        <div class="field"><label for="a-hora">Horário *</label><input class="input-s" id="a-hora" type="time" required></div>
+        <div class="field"><label for="a-cliente">Cliente</label><input class="input-s" id="a-cliente"></div>
+        <div class="field"><label for="a-pedido">Pedido relacionado</label><select class="input-s" id="a-pedido"></select></div>
+        <div class="field"><label for="a-local">Local</label><input class="input-s" id="a-local"></div>
+      </div>
+      <div class="field" style="margin-top:10px;"><label for="a-desc">Descrição</label><textarea class="input-s" id="a-desc" rows="2"></textarea></div>
+    </div>
+    <div class="dlg-foot"><button type="button" class="btn-s" data-close>Cancelar</button><button type="submit" class="btn-p">Salvar</button></div>
+  </form>
+</dialog>
+
+<!-- Dialog: projeto -->
+<dialog class="dlg" id="dlg-projeto">
+  <form id="form-projeto" novalidate>
+    <div class="dlg-head"><h3 id="dlg-projeto-title" style="margin:0;font-size:16px;">Novo projeto</h3><button type="button" class="btn-g" data-close>✕</button></div>
+    <div class="dlg-body">
+      <div class="field-grid">
+        <div class="field"><label for="pj-nome">Nome *</label><input class="input-s" id="pj-nome" required></div>
+        <div class="field"><label for="pj-cliente">Cliente</label><input class="input-s" id="pj-cliente"></div>
+        <div class="field"><label for="pj-prazo">Prazo *</label><input class="input-s" id="pj-prazo" type="date" required></div>
+        <div class="field"><label for="pj-resp">Responsável</label><input class="input-s" id="pj-resp"></div>
+      </div>
+      <div class="field" style="margin-top:10px;"><label for="pj-desc">Descrição</label><textarea class="input-s" id="pj-desc" rows="2"></textarea></div>
+      <h4 class="section-title" style="margin-top:14px;">Tarefas do projeto</h4>
+      <p class="section-sub">Uma tarefa por linha. Marque as concluídas no card do projeto.</p>
+      <div class="field"><label for="pj-tasks">Tarefas (uma por linha)</label><textarea class="input-s" id="pj-tasks" rows="4" placeholder="Levantar requisitos&#10;Emitir desenho"></textarea></div>
+    </div>
+    <div class="dlg-foot"><button type="button" class="btn-d hidden" id="pj-del">Excluir</button><button type="button" class="btn-s" data-close>Cancelar</button><button type="submit" class="btn-p">Salvar projeto</button></div>
+  </form>
+</dialog>
+
+<!-- Dialog: confirmação -->
+<dialog class="dlg" id="dlg-confirm">
+  <div>
+    <div class="dlg-head"><h3 id="cf-title" style="margin:0;font-size:16px;">Confirmar</h3></div>
+    <div class="dlg-body"><p id="cf-msg" style="margin:0;"></p></div>
+    <div class="dlg-foot"><button class="btn-s" id="cf-no">Cancelar</button><button class="btn-d" id="cf-yes">Confirmar</button></div>
+  </div>
+</dialog>
+
+<!-- Dialog: status -->
+<dialog class="dlg" id="dlg-status">
+  <div>
+    <div class="dlg-head"><h3 style="margin:0;font-size:16px;">Alterar situação</h3><button class="btn-g" data-close>✕</button></div>
+    <div class="dlg-body"><div class="field"><label for="st-sel">Nova situação</label><select class="input-s" id="st-sel"></select></div></div>
+    <div class="dlg-foot"><button class="btn-s" data-close>Cancelar</button><button class="btn-p" id="st-save">Aplicar</button></div>
+  </div>
+</dialog>
+
+<!-- Dialog: etapa -->
+<dialog class="dlg" id="dlg-etapa">
+  <form id="form-etapa">
+    <div class="dlg-head"><h3 id="et-title" style="margin:0;font-size:16px;">Etapa</h3><button type="button" class="btn-g" data-close>✕</button></div>
+    <div class="dlg-body">
+      <div class="field-grid">
+        <div class="field"><label for="et-status">Status</label><select class="input-s" id="et-status"><option value="nao">Não iniciada</option><option value="andamento">Em andamento</option><option value="aguardando">Aguardando ação</option><option value="concluida">Concluída</option><option value="atrasada">Atrasada / com problema</option></select></div>
+        <div class="field"><label for="et-inicio">Data de início</label><input class="input-s" id="et-inicio" type="date"></div>
+        <div class="field"><label for="et-fim">Data de conclusão</label><input class="input-s" id="et-fim" type="date"></div>
+        <div class="field"><label for="et-resp">Responsável</label><input class="input-s" id="et-resp"></div>
+      </div>
+      <div class="field" style="margin-top:10px;"><label for="et-obs">Registrar movimentação</label><textarea class="input-s" id="et-obs" rows="2" placeholder="Ex.: Assinado pelo gerente Carlos"></textarea><div class="help">Cada movimentação fica registrada no histórico, sem apagar os registros anteriores.</div></div>
+      <div id="et-extra"></div>
+    </div>
+    <div class="dlg-foot"><button type="button" class="btn-s" data-close>Cancelar</button><button type="submit" class="btn-p">Salvar etapa</button></div>
+  </form>
+</dialog>
+
+<!-- Dashboard detail dialog (replaces expanded area) -->
+<div id="dash-detail" class="glass dash-focus hidden" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:58vw;min-width:320px;max-width:1100px;max-height:86vh;overflow:auto;padding:22px;z-index:80;">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <div><span class="eyebrow-pill" id="dd-eyebrow">Detalhe</span><h3 id="dd-title" style="margin:6px 0 0;font-size:20px;"></h3><p class="sub" id="dd-sub"></p></div>
+    <button class="btn-g" id="dd-close" aria-label="Fechar detalhe">✕ Fechar</button>
+  </div>
+  <div id="dd-chart" style="margin-top:14px;"></div>
+  <div class="table-wrap" style="margin-top:14px;"><table class="tbl"><thead id="dd-thead"></thead><tbody id="dd-tbody"></tbody></table></div>
+</div>
+
+<!-- Assistant -->
+<button id="assist-fab" aria-label="Abrir Assistente Vital" title="Assistente Vital">✦</button>
+<div id="assist-panel" class="glass">
+  <div style="padding:12px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+    <div><strong>Assistente Vital</strong><div class="sub" style="margin:0;">Ex.: "situação do pedido 30296"</div></div>
+    <button class="btn-g" id="assist-close" aria-label="Fechar assistente">✕</button>
+  </div>
+  <div class="chat-log" id="chat-log"></div>
+  <div class="chat-input">
+    <input class="input-s" id="chat-text" placeholder="Digite um comando…" aria-label="Comando para o Assistente Vital">
+    <button class="mic-btn" id="chat-mic" aria-label="Usar microfone" title="Microfone">🎤</button>
+    <button class="btn-p" id="chat-send">Enviar</button>
+  </div>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= Utilities ================= */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const uid = () => 'id' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const brl = v => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const money = (v, m = 'BRL') => (m === 'BRL' ? brl(v) : m + ' ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 }));
+  const toast = (msg, type = 'ok') => {
+    if (window.skipUI && skipUI.toast) { try { skipUI.toast(msg, { type: type === 'err' ? 'error' : 'success' }); } catch (e) {} }
+    const t = document.createElement('div');
+    t.className = 'toast ' + (type === 'err' ? 'err' : 'ok');
+    t.textContent = msg;
+    $('#toasts').appendChild(t);
+    setTimeout(() => t.remove(), 3200);
+  };
+  const pad = n => String(n).padStart(2, '0');
+  const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate()); };
+  const fmtDate = s => { if (!s) return '—'; const [y, m, d] = s.split('-'); return d + '/' + m + '/' + y; };
+  const today = () => iso(new Date());
+  const addDays = (s, n) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return iso(d); };
+  const diffDays = (a, b) => Math.round((new Date(a + 'T12:00:00') - new Date(b + 'T12:00:00')) / 86400000);
+  const nowStamp = () => new Date().toLocaleString('pt-BR');
+  const sanitizeNum = v => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? NaN : n; };
+
+  /* ================= Config / Constants ================= */
+  const ICONS = {
+    vendas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h18l-2 12H5z"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg>',
+    afazeres: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>',
+    agenda: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+    projetos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h7l2 2h9v10H3z"/></svg>',
+    calc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>',
+    config: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+    dash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="11" width="8" height="10" rx="1"/><rect x="3" y="14" width="8" height="7" rx="1"/></svg>'
+  };
+  const MODULES = [
+    { id: 'dashboard', label: 'Dashboard', icon: ICONS.dash },
+    { id: 'vendas', label: 'Vendas / Pedidos', icon: ICONS.vendas },
+    { id: 'afazeres', label: 'Afazeres', icon: ICONS.afazeres },
+    { id: 'agenda', label: 'Agenda', icon: ICONS.agenda },
+    { id: 'projetos', label: 'Projetos', icon: ICONS.projetos },
+    { id: 'calc', label: 'Calculadoras', icon: ICONS.calc },
+    { id: 'config', label: 'Configurações', icon: ICONS.config }
+  ];
+  const LOGO_KEY = 'central-vital-logo';
+  const getLogo = () => { try { return localStorage.getItem(LOGO_KEY); } catch (e) { return null; } };
+  function applyLogo() {
+    const url = getLogo();
+    const side = $('#sb-logo');
+    const login = $('#login-logo');
+    if (side) side.innerHTML = url ? `<img src="${url}" alt="Logo Aços Vital">` : 'AV';
+    if (login) login.innerHTML = url ? `<img class="brand-logo-img" src="${url}" alt="Logo Aços Vital">` : '<div class="brand-mark">AV</div>';
+  }
+
+  const DOCS = ['Ordem de compra', 'Pedido interno', 'Pedido assinado pelo gerente', 'Desenho técnico recebido e aprovado', 'Documentos complementares', 'Nota fiscal', 'Documentação de transporte', 'Comprovante de entrega', 'Outros'];
+
+  const ETAPAS_FABRICACAO = ['Verificar desenho técnico', 'Solicitar desenho', 'Indicar material standard', 'Desenho solicitado', 'Desenho recebido e aprovado', 'Encaminhado para fabricação', 'Unidade definida', 'Material enviado', 'Fabricação iniciada', 'Em andamento', 'Concluída', 'Material pronto'];
+  const ETAPAS_REVENDA = ['Verificação de estoque', 'Quantidades em estoque', 'Cotação', 'Compra solicitada', 'Pedido de compra emitido', 'Compra confirmada', 'Material recebido', 'Disponível para faturamento'];
+  const ETAPAS_FINAIS = ['Material pronto', 'Liberado para faturamento', 'Pedido faturado', 'Nota fiscal emitida', 'Separado para expedição', 'Expedido', 'Em transporte', 'Entregue ao cliente', 'Pedido finalizado'];
+
+  const DEFAULT_LISTS = {
+    categorias: ['Tubos', 'Conexões', 'Flanges', 'Chapas', 'Perfis', 'Válvulas', 'Outros'],
+    categoriasTarefa: ['Vendas', 'Clientes', 'Pedidos', 'Projetos', 'Comex', 'Administrativo', 'Outros'],
+    unidades: ['Aços Vital', 'HRM'],
+    situacoes: ['Não confirmado', 'Aguardando assinatura', 'Em andamento', 'Aguardando faturamento', 'Aguardando entrega', 'Finalizado', 'Concluído', 'Atrasado', 'Pendente', 'Cancelado'],
+    statusTarefa: ['A fazer', 'Em andamento', 'Aguardando terceiros', 'Concluído', 'Cancelado'],
+    etapasFabricacao: ETAPAS_FABRICACAO,
+    etapasRevenda: ETAPAS_REVENDA,
+    etapasFinais: ETAPAS_FINAIS
+  };
+
+  /* ================= Seed data ================= */
+  const seedData = () => {
+    const pedidos = [
+      {
+        id: 'p-4515639660', numero: '4515639660', po: '4600685942', poData: '2026-10-20', entrada: '2026-10-22',
+        cliente: 'Petrobras (REPAR)', responsavel: 'Sofia Kazue', categoria: 'Chapas', descricao: 'Grade retangular SAE-1020',
+        quantidade: 16.2, um: 'm²', valorUnitario: 20531.96 / 16.2, valorTotal: 20531.96, moeda: 'BRL',
+        situacao: 'Não confirmado', tipo: 'Revenda', unidade: 'Aços Vital', prazo: '2026-11-16', pagamento: '30 dias',
+        observacoes: 'Aceite no SAP Ariba com prazo de 3 dias corridos já vencido.', importado: true,
+        docs: { 'Ordem de compra': 'Recebido', 'Pedido interno': 'Pendente', 'Pedido assinado pelo gerente': 'Pendente', 'Desenho técnico recebido e aprovado': 'Não se aplica', 'Documentos complementares': 'Pendente', 'Nota fiscal': 'Pendente', 'Documentação de transporte': 'Pendente', 'Comprovante de entrega': 'Pendente', 'Outros': 'Não se aplica' },
+        arquivos: 'Pedido_Ariba_4515639660.pdf',
+        etapas: {}, historico: [{ data: '2026-10-22 09:10', texto: 'Pedido importado (exemplo)', autor: 'Sistema' }], finalizadoEm: null
+      },
+      {
+        id: 'p-30296', numero: '30296', po: '4515770961', poData: '2026-11-24', entrada: '2026-11-25',
+        cliente: 'Petrobras (Duque de Caxias - RJ)', responsavel: 'Sofia Kazue', categoria: 'Tubos', descricao: 'Tubo redondo sem costura 3" SCH80 ASTM A335 GR P11',
+        quantidade: 18, um: 'm', valorUnitario: 13540.90 / 18, valorTotal: 13540.90, moeda: 'BRL',
+        situacao: 'Aguardando faturamento', tipo: 'Revenda', unidade: 'Aços Vital', prazo: '2026-12-05', pagamento: '04/01/2027 (vencimento)',
+        observacoes: 'Vencimento da fatura em 04/01/2027.', importado: true,
+        docs: { 'Ordem de compra': 'Recebido', 'Pedido interno': 'Recebido', 'Pedido assinado pelo gerente': 'Recebido', 'Desenho técnico recebido e aprovado': 'Não se aplica', 'Documentos complementares': 'Pendente', 'Nota fiscal': 'Pendente', 'Documentação de transporte': 'Pendente', 'Comprovante de entrega': 'Pendente', 'Outros': 'Não se aplica' },
+        arquivos: 'OC_4515770961.pdf',
+        etapas: { 'Verificação de estoque': { status: 'concluida', inicio: '2026-11-25', fim: '2026-11-26', resp: 'Estoque Aços Vital', obs: 'Disponível em estoque' }, 'Quantidades em estoque': { status: 'concluida', inicio: '2026-11-26', fim: '2026-11-26', resp: 'Estoque', obs: '18 m disponíveis, 0 reservadas' }, 'Disponível para faturamento': { status: 'aguardando', inicio: '2026-11-27', fim: '', resp: 'Financeiro', obs: '' } },
+        historico: [
+          { data: '2026-11-25 10:00', texto: 'Pedido tirado — cliente Petrobras, valor R$ 13.540,90, tubo 3" SCH80', autor: 'Sofia Kazue' },
+          { data: '2026-11-25 11:30', texto: 'Enviado para assinatura do gerente', autor: 'Sofia Kazue' },
+          { data: '2026-11-25 16:00', texto: 'Assinado pelo gerente e entregue ao PCP', autor: 'Gerente' },
+          { data: '2026-11-26 09:00', texto: 'Verificação de estoque: disponível', autor: 'Estoque Aços Vital' }
+        ],
+        finalizadoEm: null
+      }
+    ];
+    const tarefas = [
+      { id: uid(), nome: 'Confirmar aceite Ariba do pedido 4515639660', descricao: 'Falar com o comprador da REPAR sobre o prazo vencido.', categoria: 'Pedidos', prioridade: 'Alta', criacao: '2026-11-25', vencimento: '2026-11-27', status: 'A fazer', cliente: 'Petrobras (REPAR)', pedido: '4515639660', projeto: '', obs: '' },
+      { id: uid(), nome: 'Enviar nota fiscal do pedido 30296', descricao: 'Emitir NF após faturamento.', categoria: 'Administrativo', prioridade: 'Média', criacao: '2026-11-26', vencimento: addDays(today(), 5), status: 'Em andamento', cliente: 'Petrobras (Duque de Caxias)', pedido: '30296', projeto: '', obs: '' }
+    ];
+    const agenda = [
+      { id: uid(), titulo: 'Reunião de alinhamento com REPAR', tipo: 'Reunião', data: addDays(today(), 1), hora: '10:00', descricao: '', cliente: 'Petrobras (REPAR)', pedido: '4515639660', local: 'Teams', obs: '' }
+    ];
+    const projetos = [
+      { id: uid(), nome: 'Fornecimento Petrobras Caxias', cliente: 'Petrobras (Duque de Caxias - RJ)', descricao: 'Acompanhamento do lote de tubos P11.', prazo: '2026-12-10', responsavel: 'Sofia Kazue', tarefas: [ { t: 'Confirmar PO', done: true }, { t: 'Emitir pedido interno', done: true }, { t: 'Faturar lote', done: false }, { t: 'Entregar em Caxias', done: false } ] }
+    ];
+    return {
+      usuario: { nome: 'Sofia Kazue', email: 'sofia.kazue@acosvital.com.br' },
+      lists: JSON.parse(JSON.stringify(DEFAULT_LISTS)),
+      pedidos, tarefas, agenda, projetos,
+      cfg: { code: '1234', notifLate: true, notifAgenda: true }
+    };
+  };
+
+  /* ================= Store ================= */
+  const STORE_KEY = 'central-vital-v1';
+  const SESSION_KEY = 'central-vital-session';
+  const load = () => {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return seedData();
+  };
+  let DB = load();
+  const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); } catch (e) { toast('Não foi possível salvar localmente.', 'err'); } };
+
+  /* ================= Session ================= */
+  const sessionGet = () => { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { return null; } };
+  const sessionSet = v => { try { localStorage.setItem(SESSION_KEY, JSON.stringify(v)); } catch (e) {} };
+
+  /* ================= Derived / Business ================= */
+  const isLate = p => p.prazo && p.prazo < today() && !['Finalizado', 'Cancelado', 'Concluído'].includes(p.situacao) && !p.finalizadoEm;
+  const situacaoLabel = p => isLate(p) ? 'Atrasado' : p.situacao;
+  const badgeClass = s => {
+    if (s === 'Atrasado' || s === 'Atrasada') return 'b-red';
+    if (['Finalizado', 'Concluído', 'Concluída'].includes(s)) return 'b-green';
+    if (['Em andamento', 'Aguardando faturamento', 'Aguardando entrega', 'Em andamento'].includes(s)) return 'b-blue';
+    if (['Não confirmado', 'Aguardando assinatura', 'Pendente', 'Aguardando terceiros'].includes(s)) return 'b-yellow';
+    if (s === 'Cancelado') return 'b-gray';
+    return 'b-gray';
+  };
+  const badge = (text, cls) => `<span class="badge-s ${cls || badgeClass(text)}">${esc(text)}</span>`;
+
+  const pedidoByNumber = n => DB.pedidos.find(p => String(p.numero) === String(n).trim());
+  const pedidoAbertos = () => DB.pedidos.filter(p => !p.finalizadoEm && p.situacao !== 'Cancelado');
+
+  function countBy(list, fn) { return list.reduce((a, x) => a + (fn(x) ? 1 : 0), 0); }
+
+  /* ================= Navigation ================= */
+  let currentView = 'dashboard';
+  function buildNav() {
+    const nav = $('#nav');
+    nav.innerHTML = MODULES.map(m => `<button class="nav-item" data-view="${m.id}" aria-label="${esc(m.label)}">${m.icon}<span class="nav-label">${esc(m.label)}</span></button>`).join('');
+    const mob = $('#mobile-nav');
+    mob.innerHTML = MODULES.map(m => `<button data-view="${m.id}" aria-label="${esc(m.label)}">${m.icon}<span>${esc(m.label.split(' ')[0])}</span></button>`).join('');
+    applyLogo();
+    $$('[data-view]').forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
+  }
+  function show(view) {
+    currentView = view;
+    $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
+    $$('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+    renderCurrent();
+    closeSide();
+  }
+  function renderCurrent() {
+    const r = { vendas: renderPedidos, afazeres: renderTarefas, agenda: renderAgenda, projetos: renderProjetos, calc: renderCalc, config: renderConfig, dashboard: renderDashboard };
+    if (r[currentView]) r[currentView]();
+  }
+
+  /* ================= Login ================= */
+  function attemptLogin() {
+    const code = $('#login-code').value.trim();
+    if (code === DB.cfg.code) {
+      $('#login-err').style.display = 'none';
+      $('#login-btn').innerHTML = '<span class="spinner"></span>';
+      setTimeout(() => {
+        if ($('#login-keep').checked) sessionSet({ user: DB.usuario.nome, keep: true });
+        else sessionSet({ user: DB.usuario.nome, keep: false });
+        $('#login-screen').classList.add('leaving');
+        setTimeout(() => {
+          $('#login-screen').style.display = 'none';
+          $('#app').classList.add('visible');
+          $('#login-btn').textContent = 'Entrar';
+          show('dashboard');
+          toast('Bem-vinda(o), ' + DB.usuario.nome + '!');
+        }, 450);
+      }, 700);
+    } else {
+      $('#login-err').style.display = 'block';
+      $('#login-code').value = '';
+      $('#login-code').focus();
+    }
+  }
+  function logout() {
+    sessionSet(null);
+    $('#app').classList.remove('visible');
+    $('#login-screen').style.display = 'flex';
+    requestAnimationFrame(() => $('#login-screen').classList.remove('leaving'));
+    $('#login-code').value = '';
+  }
+
+  /* ================= Confirm dialog ================= */
+  function confirmDialog(title, msg, okLabel) {
+    return new Promise(resolve => {
+      const d = $('#dlg-confirm');
+      $('#cf-title').textContent = title;
+      $('#cf-msg').textContent = msg;
+      $('#cf-yes').textContent = okLabel || 'Confirmar';
+      const cleanup = v => { d.close(); $('#cf-yes').onclick = null; $('#cf-no').onclick = null; resolve(v); };
+      $('#cf-yes').onclick = () => cleanup(true);
+      $('#cf-no').onclick = () => cleanup(false);
+      d.showModal();
+    });
+  }
+
+  /* ================= Side panel ================= */
+  function openSide(title, eyebrow, html) {
+    $('#sp-title').textContent = title;
+    $('#sp-eyebrow').textContent = eyebrow;
+    $('#sp-body').innerHTML = html;
+    $('#side-panel').classList.add('open');
+    $('#overlay').classList.add('show');
+  }
+  function closeSide() { $('#side-panel').classList.remove('open'); $('#overlay').classList.remove('show'); }
+
+  /* ================= PEDIDOS ================= */
+  let pedSort = { key: 'entrada', dir: -1 };
+  function renderPedidos() {
+    const all = DB.pedidos;
+    const emAnd = countBy(all, p => !isLate(p) && ['Em andamento', 'Aguardando faturamento', 'Aguardando entrega', 'Aguardando assinatura'].includes(p.situacao));
+    const atrasados = countBy(all, isLate);
+    const concl = countBy(all, p => p.finalizadoEm || ['Finalizado', 'Concluído'].includes(p.situacao));
+    const pend = countBy(all, p => ['Não confirmado', 'Pendente', 'Aguardando assinatura'].includes(p.situacao));
+    $('#kpi-pedidos').innerHTML = [
+      kpi('Em andamento', emAnd, 'pedidos ativos'),
+      kpi('Atrasados', atrasados, 'prazo vencido e não finalizados'),
+      kpi('Concluídos', concl, 'pedidos finalizados'),
+      kpi('Pendentes', pend, 'aguardando ação ou confirmação')
+    ].join('');
+
+    // fill selects
+    const sitSel = $('#f-situacao');
+    if (!sitSel.options.length) {
+      sitSel.innerHTML = '<option value="">Todas as situações</option>' + DB.lists.situacoes.map(s => `<option>${esc(s)}</option>`).join('') + '<option>Atrasado</option>';
+    }
+    const catSel = $('#f-cat');
+    if (!catSel.options.length) catSel.innerHTML = '<option value="">Todos os materiais</option>' + DB.lists.categorias.map(s => `<option>${esc(s)}</option>`).join('');
+
+    const q = $('#f-search').value.trim().toLowerCase();
+    const fs = $('#f-situacao').value, ft = $('#f-tipo').value, fc = $('#f-cat').value, fp = $('#f-periodo').value;
+    let rows = all.filter(p => {
+      if (q && ![p.numero, p.po, p.cliente, p.descricao].join(' ').toLowerCase().includes(q)) return false;
+      if (fs && situacaoLabel(p) !== fs && p.situacao !== fs) return false;
+      if (ft && p.tipo !== ft) return false;
+      if (fc && p.categoria !== fc) return false;
+      if (fp && p.entrada && diffDays(today(), p.entrada) > parseInt(fp, 10)) return false;
+      return true;
+    });
+    rows.sort((a, b) => {
+      const va = sortVal(a, pedSort.key), vb = sortVal(b, pedSort.key);
+      return va < vb ? -1 * pedSort.dir : va > vb ? 1 * pedSort.dir : 0;
+    });
+    $('#pedidos-count').textContent = rows.length + ' de ' + all.length + ' pedidos exibidos';
+    $('#tbl-pedidos tbody').innerHTML = rows.length ? rows.map(p => `
+      <tr>
+        <td><button class="btn-g" data-open="${p.id}" style="color:var(--accent-text);font-weight:600;">${esc(p.numero)}</button>${p.importado ? ' <span class="badge-s b-gray" style="font-size:10px;">importado</span>' : ''}</td>
+        <td>${esc(p.po)}</td>
+        <td>${esc(p.cliente)}</td>
+        <td>${esc(p.responsavel)}</td>
+        <td>${esc(p.categoria)}</td>
+        <td>${money(p.valorTotal, p.moeda)}</td>
+        <td>${esc(p.moeda)}</td>
+        <td>${badge(situacaoLabel(p))}</td>
+        <td>${esc(p.tipo)}</td>
+        <td>${esc(p.unidade)}</td>
+        <td>${fmtDate(p.prazo)}</td>
+        <td>${fmtDate(p.entrada)}</td>
+        <td><div class="row-actions">
+          <button class="btn-g" data-open="${p.id}">Detalhes</button>
+          <button class="btn-g" data-edit="${p.id}">Editar</button>
+          <button class="btn-g" data-dup="${p.id}">Duplicar</button>
+          <button class="btn-g" data-status="${p.id}">Status</button>
+          <button class="btn-g" style="color:#fca5a5;" data-del="${p.id}">Excluir</button>
+        </div></td>
+      </tr>`).join('') : '<tr><td colspan="13" class="muted" style="text-align:center;padding:20px;">Nenhum pedido encontrado com os filtros atuais.</td></tr>';
+    $$('#tbl-pedidos th[data-sort]').forEach(th => th.setAttribute('aria-sort', pedSort.key === th.dataset.sort ? (pedSort.dir > 0 ? 'ascending' : 'descending') : 'none'));
+  }
+  function sortVal(p, k) {
+    switch (k) {
+      case 'valor': return p.valorTotal;
+      case 'prazo': return p.prazo || '';
+      case 'entrada': return p.entrada || '';
+      case 'situacao': return situacaoLabel(p);
+      default: return String(p[k] ?? '').toLowerCase();
+    }
+  }
+  function kpi(label, value, cap) {
+    return `<div class="glass card-pad hoverable"><div class="muted" style="font-size:13px;">${esc(label)}</div><div class="kpi-val">${esc(value)}</div><div class="kpi-cap">${esc(cap)}</div></div>`;
+  }
+
+  /* Pedido form */
+  let editingPedidoId = null;
+  function fillPedidoSelects() {
+    $('#p-cat').innerHTML = DB.lists.categorias.map(c => `<option>${esc(c)}</option>`).join('');
+    $('#p-unidade').innerHTML = DB.lists.unidades.map(c => `<option>${esc(c)}</option>`).join('');
+    $('#p-sit').innerHTML = DB.lists.situacoes.map(c => `<option>${esc(c)}</option>`).join('');
+    $('#p-docs').innerHTML = DOCS.map((d, i) => `
+      <div class="field"><label for="doc-${i}">${esc(d)}</label>
+        <select class="input-s" id="doc-${i}" data-doc="${esc(d)}"><option>Pendente</option><option>Recebido</option><option>Não se aplica</option></select>
+      </div>`).join('');
+  }
+  function openPedidoForm(p) {
+    fillPedidoSelects();
+    const f = $('#form-pedido');
+    f.reset();
+    editingPedidoId = p ? p.id : null;
+    $('#dlg-pedido-title').textContent = p ? 'Editar pedido ' + p.numero : 'Novo pedido';
+    const v = (id, val) => $('#' + id).value = val ?? '';
+    v('p-numero', p?.numero); v('p-po', p?.po); v('p-podata', p?.poData); v('p-entrada', p ? p.entrada : today());
+    v('p-cliente', p?.cliente); v('p-resp', p ? p.responsavel : DB.usuario.nome); v('p-obs', p?.observacoes);
+    v('p-cat', p?.categoria); v('p-desc', p?.descricao); v('p-qtd', p?.quantidade); v('p-um', p?.um);
+    v('p-vu', p ? (p.valorUnitario || 0).toFixed(2) : ''); v('p-moeda', p?.moeda || 'BRL');
+    v('p-prazo', p?.prazo); v('p-pag', p?.pagamento); v('p-tipo', p?.tipo || 'Revenda');
+    v('p-unidade', p?.unidade); v('p-sit', p?.situacao || 'Não confirmado'); v('p-arq', p?.arquivos || '');
+    $$('#p-docs select').forEach(s => s.value = (p && p.docs && p.docs[s.dataset.doc]) || 'Pendente');
+    recalcTotal();
+    $('#dlg-pedido').showModal();
+  }
+  function recalcTotal() {
+    const q = sanitizeNum($('#p-qtd').value), vu = sanitizeNum($('#p-vu').value);
+    $('#p-vt').value = (isNaN(q) || isNaN(vu)) ? '' : brl(q * vu);
+  }
+  function readPedidoForm() {
+    const errs = [];
+    const val = id => $('#' + id).value.trim();
+    const req = { 'p-numero': 'Número do pedido', 'p-entrada': 'Data de entrada', 'p-cliente': 'Cliente', 'p-cat': 'Categoria', 'p-desc': 'Descrição geral', 'p-qtd': 'Quantidade', 'p-vu': 'Valor unitário', 'p-prazo': 'Prazo negociado', 'p-tipo': 'Tipo de operação' };
+    Object.keys(req).forEach(id => { if (!val(id)) errs.push(req[id] + ' é obrigatório'); });
+    const q = sanitizeNum(val('p-qtd')), vu = sanitizeNum(val('p-vu'));
+    if (val('p-qtd') && (isNaN(q) || q < 0)) errs.push('Quantidade deve ser um número válido');
+    if (val('p-vu') && (isNaN(vu) || vu < 0)) errs.push('Valor unitário deve ser um número válido');
+    const numero = val('p-numero');
+    if (numero && DB.pedidos.some(p => p.numero === numero && p.id !== editingPedidoId)) errs.push('Já existe um pedido com este número');
+    if (errs.length) return { errs };
+    const docs = {};
+    $$('#p-docs select').forEach(s => docs[s.dataset.doc] = s.value);
+    const old = editingPedidoId ? DB.pedidos.find(p => p.id === editingPedidoId) : null;
+    return { errs: [], data: {
+      numero, po: val('p-po'), poData: val('p-podata'), entrada: val('p-entrada'), cliente: val('p-cliente'), responsavel: val('p-resp'),
+      observacoes: val('p-obs'), categoria: val('p-cat'), descricao: val('p-desc'), quantidade: q, um: val('p-um'),
+      valorUnitario: vu, valorTotal: q * vu, moeda: val('p-moeda'), prazo: val('p-prazo'), pagamento: val('p-pag'),
+      tipo: val('p-tipo'), unidade: val('p-unidade'), situacao: val('p-sit'), docs, arquivos: val('p-arq'),
+      importado: old ? old.importado : false, etapas: old ? old.etapas : {}, historico: old ? old.historico : [], finalizadoEm: old ? old.finalizadoEm : null
+    } };
+  }
+  function savePedido(data) {
+    if (editingPedidoId) {
+      const i = DB.pedidos.findIndex(p => p.id === editingPedidoId);
+      const before = DB.pedidos[i];
+      const changes = [];
+      if (before.situacao !== data.situacao) changes.push(`situação: ${before.situacao} → ${data.situacao}`);
+      if (before.valorTotal !== data.valorTotal) changes.push('valor alterado');
+      if (before.prazo !== data.prazo) changes.push('prazo alterado');
+      data.historico = [...before.historico, { data: nowStamp(), texto: 'Pedido editado' + (changes.length ? ' — ' + changes.join('; ') : ''), autor: DB.usuario.nome }];
+      DB.pedidos[i] = { ...before, ...data, id: before.id };
+    } else {
+      data.id = 'p-' + data.numero;
+      data.historico = [{ data: nowStamp(), texto: 'Pedido cadastrado', autor: DB.usuario.nome }];
+      DB.pedidos.push(data);
+    }
+    save();
+  }
+  function duplicarPedido(p) {
+    const copy = JSON.parse(JSON.stringify(p));
+    copy.numero = p.numero + '-C';
+    copy.id = 'p-' + copy.numero;
+    copy.importado = false;
+    copy.historico = [{ data: nowStamp(), texto: 'Duplicado a partir do pedido ' + p.numero, autor: DB.usuario.nome }];
+    copy.finalizadoEm = null;
+    DB.pedidos.push(copy);
+    save();
+    toast('Pedido duplicado como ' + copy.numero);
+    renderPedidos();
+  }
+  async function excluirPedido(p) {
+    const ok = await confirmDialog('Excluir pedido', `Excluir o pedido ${p.numero} de ${p.cliente}? Esta ação não pode ser desfeita.`, 'Excluir');
+    if (!ok) return;
+    DB.pedidos = DB.pedidos.filter(x => x.id !== p.id);
+    DB.tarefas.forEach(t => { if (t.pedido === p.numero) t.pedido = ''; });
+    DB.agenda = DB.agenda.filter(a => a.pedido !== p.numero || !a.auto);
+    save(); toast('Pedido excluído.'); renderPedidos(); closeSide();
+  }
+  function openStatus(p) {
+    const sel = $('#st-sel');
+    sel.innerHTML = DB.lists.situacoes.map(s => `<option ${s === p.situacao ? 'selected' : ''}>${esc(s)}</option>`).join('');
+    const d = $('#dlg-status');
+    $('#st-save').onclick = () => {
+      const old = p.situacao;
+      p.situacao = sel.value;
+      p.historico.push({ data: nowStamp(), texto: `Situação alterada: ${old} → ${p.situacao}`, autor: DB.usuario.nome });
+      save(); d.close(); toast('Situação atualizada.'); renderPedidos(); if (currentDetail === p.id) openDetail(p.id);
+    };
+    d.showModal();
+  }
+
+  /* Pedido detail + timeline */
+  let currentDetail = null;
+  function etapaStatusClass(st) {
+    return { concluida: 'done', andamento: 'prog', aguardando: 'wait', atrasada: 'late', nao: 'none' }[st] || 'none';
+  }
+  function etapaLabel(st) {
+    return { concluida: 'Concluída', andamento: 'Em andamento', aguardando: 'Aguardando ação', atrasada: 'Atrasada / problema', nao: 'Não iniciada' }[st] || 'Não iniciada';
+  }
+  function etapasDoTipo(p) {
+    const base = p.tipo === 'Fabricação' ? DB.lists.etapasFabricacao : DB.lists.etapasRevenda;
+    return [...base, ...DB.lists.etapasFinais.filter(f => !base.includes(f))];
+  }
+  function openDetail(id) {
+    const p = DB.pedidos.find(x => x.id === id);
+    if (!p) return;
+    currentDetail = id;
+    const etapas = etapasDoTipo(p);
+    const stepsHtml = etapas.map(nome => {
+      const e = p.etapas[nome] || { status: 'nao' };
+      const cls = etapaStatusClass(e.status);
+      return `<div class="tl-step" data-etapa="${esc(nome)}" role="button" tabindex="0" aria-label="Editar etapa ${esc(nome)}">
+        <span class="tl-dot ${cls}">${cls === 'done' ? '✓' : ''}</span>
+        <div class="tl-name">${esc(nome)} ${badge(etapaLabel(e.status), 'b-gray')}</div>
+        <div class="tl-meta">Início: ${fmtDate(e.inicio)} • Conclusão: ${fmtDate(e.fim)} • Resp.: ${esc(e.resp || '—')}</div>
+        ${e.obs ? `<div class="tl-meta">${esc(e.obs)}</div>` : ''}
+      </div>`;
+    }).join('');
+    const aprov = [
+      { nome: 'Pedido tirado', cls: 'done', meta: `${fmtDate(p.entrada)} • Nº ${esc(p.numero)} • ${esc(p.cliente)} • ${money(p.valorTotal, p.moeda)} • ${esc(p.descricao)}` },
+      { nome: 'Aprovação interna', cls: p.historico.some(h => /assinado|PCP/i.test(h.texto)) ? 'done' : p.historico.some(h => /assinatura/i.test(h.texto)) ? 'prog' : 'wait', meta: 'Enviado para assinatura → assinado pelo gerente → entregue ao PCP' }
+    ].map(s => `<div class="tl-step"><span class="tl-dot ${s.cls}">${s.cls === 'done' ? '✓' : ''}</span><div class="tl-name">${s.nome}</div><div class="tl-meta">${s.meta}</div></div>`).join('');
+    const hist = [...p.historico].reverse().map(h => `<li style="margin-bottom:6px;"><span class="muted">${esc(h.data)}</span> — ${esc(h.texto)} <span class="muted">(${esc(h.autor)})</span></li>`).join('');
+    const docs = Object.entries(p.docs || {}).map(([k, v]) => `<div class="task-line"><span style="flex:1;">${esc(k)}</span>${badge(v, v === 'Recebido' ? 'b-green' : v === 'Pendente' ? 'b-yellow' : 'b-gray')}</div>`).join('');
+    const html = `
+      <div class="row-actions" style="margin-bottom:12px;">
+        <button class="btn-s" data-edit="${p.id}">Editar</button>
+        <button class="btn-s" data-status="${p.id}">Alterar status</button>
+        <button class="btn-s" data-dup="${p.id}">Duplicar</button>
+        <button class="btn-s" data-print>Imprimir / PDF</button>
+        <button class="btn-d" data-del="${p.id}">Excluir</button>
+      </div>
+      <p class="sub" style="margin-bottom:10px;">Situação atual: ${badge(situacaoLabel(p))} • Tipo: <strong>${esc(p.tipo)}</strong> • Unidade: <strong>${esc(p.unidade)}</strong> • Prazo: <strong>${fmtDate(p.prazo)}</strong></p>
+      <h4 class="section-title">Aprovação interna</h4>
+      <div class="timeline">${aprov}</div>
+      <h4 class="section-title" style="margin-top:14px;">Etapas — ${esc(p.tipo)}</h4>
+      <p class="section-sub">Clique numa etapa para atualizar status e registrar movimentação.</p>
+      <div class="timeline">${stepsHtml}</div>
+      <h4 class="section-title" style="margin-top:14px;">Documentação</h4>
+      ${docs}
+      <p class="sub">Arquivos: ${esc(p.arquivos || '—')}</p>
+      <h4 class="section-title" style="margin-top:14px;">Histórico cronológico (imutável)</h4>
+      <p class="section-sub">Registros anteriores nunca são apagados.</p>
+      <ul style="padding-left:18px;font-size:12px;">${hist}</ul>`;
+    openSide(p.numero + ' — ' + p.cliente, 'Pedido ' + p.tipo, html);
+    $$('#sp-body .tl-step[data-etapa]').forEach(s => {
+      const open = () => openEtapa(p, s.dataset.etapa);
+      s.addEventListener('click', open);
+      s.addEventListener('keydown', e => { if (e.key === 'Enter') open(); });
+    });
+  }
+  function openEtapa(p, nome) {
+    const e = p.etapas[nome] || { status: 'nao', inicio: '', fim: '', resp: '', obs: '' };
+    $('#et-title').textContent = nome;
+    $('#et-status').value = e.status;
+    $('#et-inicio').value = e.inicio || '';
+    $('#et-fim').value = e.fim || '';
+    $('#et-resp').value = e.resp || DB.usuario.nome;
+    $('#et-obs').value = '';
+    const extra = nome === 'Verificação de estoque'
+      ? `<div class="field" style="margin-top:10px;"><label for="et-loc">Local do estoque</label><select class="input-s" id="et-loc">${DB.lists.unidades.map(u => `<option>${esc(u)}</option>`).join('')}</select></div>`
+      : (nome === 'Unidade definida' || nome === 'Material enviado') ? `<div class="field" style="margin-top:10px;"><label for="et-un">Unidade</label><select class="input-s" id="et-un">${DB.lists.unidades.map(u => `<option>${esc(u)}</option>`).join('')}</select></div>`
+      : '';
+    $('#et-extra').innerHTML = extra;
+    $('#form-etapa').onsubmit = ev => {
+      ev.preventDefault();
+      const novo = { status: $('#et-status').value, inicio: $('#et-inicio').value, fim: $('#et-fim').value, resp: $('#et-resp').value.trim(), obs: e.obs || '' };
+      const mov = $('#et-obs').value.trim();
+      if (novo.status === 'concluida' && !novo.fim) novo.fim = today();
+      if (mov) novo.obs = mov;
+      p.etapas[nome] = novo;
+      p.historico.push({ data: nowStamp(), texto: `${nome}: ${etapaLabel(novo.status)}${mov ? ' — ' + mov : ''}`, autor: novo.resp || DB.usuario.nome });
+      if (nome === 'Pedido finalizado' && novo.status === 'concluida') {
+        const entregue = p.etapas['Entregue ao cliente'];
+        if (!entregue || entregue.status !== 'concluida') {
+          toast('Pedido só fica finalizado com entrega confirmada.', 'err');
+        } else { p.finalizadoEm = today(); p.situacao = 'Finalizado'; }
+      }
+      save();
+      $('#dlg-etapa').close();
+      toast('Etapa atualizada.');
+      openDetail(p.id);
+      renderPedidos();
+    };
+    $('#dlg-etapa').showModal();
+  }
+
+  /* ================= TAREFAS ================= */
+  let tarefaView = 'lista';
+  function renderTarefas() {
+    const t = DB.tarefas;
+    const hoje = today();
+    const venc = countBy(t, x => x.status !== 'Concluído' && x.status !== 'Cancelado' && x.vencimento < hoje);
+    const prox = countBy(t, x => x.status !== 'Concluído' && x.status !== 'Cancelado' && x.vencimento >= hoje && diffDays(x.vencimento, hoje) <= 3);
+    const conc = countBy(t, x => x.status === 'Concluído');
+    $('#kpi-tarefas').innerHTML = [kpi('Total de tarefas', t.length, 'cadastradas'), kpi('Vencidas', venc, 'passaram do prazo'), kpi('Próximas do vencimento', prox, 'em até 3 dias'), kpi('Concluídas', conc, 'finalizadas')].join('');
+    const stSel = $('#t-status');
+    if (!stSel.options.length) stSel.innerHTML = '<option value="">Todos os status</option>' + DB.lists.statusTarefa.map(s => `<option>${esc(s)}</option>`).join('');
+    const fs = $('#t-status').value, fp = $('#t-prio').value;
+    const list = t.filter(x => (!fs || x.status === fs) && (!fp || x.prioridade === fp));
+    $('#tbl-tarefas tbody').innerHTML = list.length ? list.map(x => {
+      const late = x.vencimento < hoje && x.status !== 'Concluído' && x.status !== 'Cancelado';
+      const soon = !late && x.status !== 'Concluído' && diffDays(x.vencimento, hoje) <= 3;
+      return `<tr>
+        <td><strong>${esc(x.nome)}</strong><div class="muted" style="font-size:11px;">${esc(x.descricao)}</div></td>
+        <td>${esc(x.categoria)}</td>
+        <td>${badge(x.prioridade, x.prioridade === 'Alta' ? 'b-red' : x.prioridade === 'Média' ? 'b-yellow' : 'b-gray')}</td>
+        <td>${fmtDate(x.vencimento)} ${late ? badge('Vencida', 'b-red') : soon ? badge('Próxima', 'b-yellow') : ''}</td>
+        <td>${badge(x.status)}</td>
+        <td>${esc(x.pedido || '—')}</td>
+        <td><div class="row-actions">
+          <button class="btn-g" data-tedit="${x.id}">Editar</button>
+          <button class="btn-g" data-tdone="${x.id}">${x.status === 'Concluído' ? 'Reabrir' : 'Concluir'}</button>
+          <button class="btn-g" data-tprio="${x.id}">Prioridade</button>
+          <button class="btn-g" style="color:#fca5a5;" data-tdel="${x.id}">Excluir</button>
+        </div></td></tr>`;
+    }).join('') : '<tr><td colspan="7" class="muted" style="text-align:center;padding:18px;">Nenhuma tarefa com os filtros atuais.</td></tr>';
+
+    // kanban
+    const cols = DB.lists.statusTarefa;
+    $('#tarefas-kanban').innerHTML = cols.map(c => {
+      const cards = t.filter(x => x.status === c).map(x => {
+        const late = x.vencimento < hoje && x.status !== 'Concluído' && x.status !== 'Cancelado';
+        const soon = !late && x.status !== 'Concluído' && diffDays(x.vencimento, hoje) <= 3;
+        return `<div class="glass kcard hoverable" data-tedit="${x.id}"><strong>${esc(x.nome)}</strong><div class="muted" style="font-size:11px;">${esc(x.prioridade)} • ${fmtDate(x.vencimento)}</div>${late ? '<div class="due-late">Vencida</div>' : soon ? '<div class="due-soon">Vence em breve</div>' : ''}${x.pedido ? `<div class="muted" style="font-size:11px;">Pedido ${esc(x.pedido)}</div>` : ''}</div>`;
+      }).join('');
+      return `<div class="glass kcol"><strong style="font-size:13px;">${esc(c)}</strong> <span class="muted" style="font-size:12px;">(${t.filter(x => x.status === c).length})</span>${cards}</div>`;
+    }).join('');
+    $('#tarefas-list-wrap').classList.toggle('hidden', tarefaView !== 'lista');
+    $('#tarefas-kanban').classList.toggle('hidden', tarefaView !== 'kanban');
+  }
+  function fillTarefaSelects() {
+    $('#t-cat2').innerHTML = DB.lists.categoriasTarefa.map(c => `<option>${esc(c)}</option>`).join('');
+    $('#t-status2').innerHTML = DB.lists.statusTarefa.map(c => `<option>${esc(c)}</option>`).join('');
+    $('#t-pedido').innerHTML = '<option value="">Nenhum</option>' + DB.pedidos.map(p => `<option value="${esc(p.numero)}">${esc(p.numero)} — ${esc(p.cliente)}</option>`).join('');
+    $('#t-proj').innerHTML = '<option value="">Nenhum</option>' + DB.projetos.map(p => `<option>${esc(p.nome)}</option>`).join('');
+  }
+  let editingTarefa = null;
+  function openTarefa(x) {
+    fillTarefaSelects();
+    editingTarefa = x ? x.id : null;
+    $('#form-tarefa').reset();
+    $('#dlg-tarefa-title').textContent = x ? 'Editar tarefa' : 'Nova tarefa';
+    $('#t-nome').value = x?.nome || ''; $('#t-cat2').value = x?.categoria || 'Vendas';
+    $('#t-prio2').value = x?.prioridade || 'Média'; $('#t-venc').value = x?.vencimento || addDays(today(), 3);
+    $('#t-status2').value = x?.status || 'A fazer'; $('#t-cliente').value = x?.cliente || '';
+    $('#t-pedido').value = x?.pedido || ''; $('#t-proj').value = x?.projeto || '';
+    $('#t-desc').value = x?.descricao || ''; $('#t-obs').value = x?.obs || '';
+    $('#dlg-tarefa').showModal();
+  }
+  function setTarefaPrio(x) {
+    const order = ['Alta', 'Média', 'Baixa'];
+    x.prioridade = order[(order.indexOf(x.prioridade) + 1) % 3];
+    save(); renderTarefas(); toast('Prioridade: ' + x.prioridade);
+  }
+  function toggleConcluir(x) {
+    x.status = x.status === 'Concluído' ? 'A fazer' : 'Concluído';
+    save(); renderTarefas(); toast(x.status === 'Concluído' ? 'Tarefa concluída.' : 'Tarefa reaberta.');
+  }
+
+  /* ================= AGENDA ================= */
+  let agDate = new Date();
+  let agView = 'mes';
+  function allEvents() {
+    const evs = DB.agenda.map(a => ({ ...a, _kind: 'compromisso' }));
+    DB.pedidos.forEach(p => {
+      if (p.prazo && !p.finalizadoEm) evs.push({ id: 'pz-' + p.id, titulo: 'Prazo do pedido ' + p.numero, tipo: 'Prazo de pedido', data: p.prazo, hora: '', cliente: p.cliente, pedido: p.numero, _kind: 'prazo' });
+      const ent = p.etapas['Entregue ao cliente'];
+      if (ent && ent.fim && !p.finalizadoEm) evs.push({ id: 'en-' + p.id, titulo: 'Entrega prevista ' + p.numero, tipo: 'Entrega prevista', data: ent.fim, hora: '', cliente: p.cliente, pedido: p.numero, _kind: 'entrega' });
+    });
+    return evs;
+  }
+  function renderAgenda() {
+    const evs = allEvents();
+    const hoje = today();
+    const mesAtual = agDate.getMonth(), anoAtual = agDate.getFullYear();
+    const mesEvs = evs.filter(e => { const d = new Date(e.data + 'T12:00:00'); return d.getMonth() === mesAtual && d.getFullYear() === anoAtual; });
+    const prox48 = evs.filter(e => { const d = diffDays(e.data, hoje); return d >= 0 && d <= 2; });
+    $('#kpi-agenda').innerHTML = [kpi('Eventos no mês', mesEvs.length, 'compromissos e prazos'), kpi('Próximas 48 h', prox48.length, 'exigem atenção'), kpi('Prazos de pedidos', evs.filter(e => e._kind === 'prazo').length, 'vindos dos pedidos'), kpi('Compromissos', DB.agenda.length, 'cadastrados manualmente')].join('');
+
+    const d = agDate;
+    const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+    const DIAS = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+    const evHtml = e => `<span class="cal-ev ${e._kind === 'prazo' ? 'prazo' : e._kind === 'entrega' ? 'entrega' : ''}" title="${esc(e.titulo)}">${e.hora ? e.hora + ' ' : ''}${esc(e.titulo)}</span>`;
+    let body = '';
+    if (agView === 'mes') {
+      $('#ag-title').textContent = MESES[mesAtual].replace(/^./, c => c.toUpperCase()) + ' de ' + anoAtual;
+      $('#ag-sub').textContent = 'Visualização mensal. Prazos de pedidos aparecem em vermelho e entregas em verde.';
+      const first = new Date(anoAtual, mesAtual, 1);
+      const start = new Date(first); start.setDate(1 - first.getDay());
+      let cells = '<div class="cal-grid">' + ['D','S','T','Q','Q','S','S'].map(x => `<div class="muted" style="text-align:center;font-size:12px;">${x}</div>`).join('');
+      for (let i = 0; i < 42; i++) {
+        const c = new Date(start); c.setDate(start.getDate() + i);
+        const key = iso(c);
+        const dayEvs = evs.filter(e => e.data === key);
+        cells += `<div class="cal-day ${c.getMonth() !== mesAtual ? 'other' : ''} ${key === hoje ? 'today' : ''}" data-day="${key}" role="button" tabindex="0"><strong>${c.getDate()}</strong>${dayEvs.slice(0, 3).map(evHtml).join('')}${dayEvs.length > 3 ? `<span class="muted">+${dayEvs.length - 3}</span>` : ''}</div>`;
+      }
+      cells += '</div>';
+      body = cells;
+    } else if (agView === 'semana') {
+      const s = new Date(d); s.setDate(d.getDate() - d.getDay());
+      $('#ag-title').textContent = 'Semana de ' + fmtDate(iso(s));
+      $('#ag-sub').textContent = 'Visualização semanal com compromissos e prazos por dia.';
+      body = '<div class="cal-grid">';
+      for (let i = 0; i < 7; i++) {
+        const c = new Date(s); c.setDate(s.getDate() + i); const key = iso(c);
+        const dayEvs = evs.filter(e => e.data === key).sort((a, b) => (a.hora || '').localeCompare(b.hora || ''));
+        body += `<div class="cal-day ${key === hoje ? 'today' : ''}" style="min-height:160px;"><strong>${DIAS[c.getDay()].slice(0,3)} ${c.getDate()}</strong>${dayEvs.map(evHtml).join('') || '<span class="muted" style="font-size:11px;">Sem eventos</span>'}</div>`;
+      }
+      body += '</div>';
+    } else {
+      const key = iso(d);
+      $('#ag-title').textContent = DIAS[d.getDay()].replace(/^./, c => c.toUpperCase()) + ', ' + fmtDate(key);
+      $('#ag-sub').textContent = 'Visualização diária em ordem de horário.';
+      const dayEvs = evs.filter(e => e.data === key).sort((a, b) => (a.hora || '99').localeCompare(b.hora || '99'));
+      body = dayEvs.length ? dayEvs.map(e => `<div class="agenda-item"><strong>${esc(e.hora || 'Dia todo')} — ${esc(e.titulo)}</strong><div class="muted" style="font-size:12px;">${esc(e.tipo)}${e.cliente ? ' • ' + esc(e.cliente) : ''}${e.pedido ? ' • Pedido ' + esc(e.pedido) : ''}${e.local ? ' • ' + esc(e.local) : ''}</div>${e._kind === 'compromisso' ? `<div class="row-actions" style="margin-top:6px;"><button class="btn-g" data-aedit="${e.id}">Editar</button><button class="btn-g" style="color:#fca5a5;" data-adel="${e.id}">Excluir</button></div>` : ''}</div>`).join('') : '<p class="muted">Nenhum compromisso neste dia.</p>';
+    }
+    $('#ag-body').innerHTML = body;
+    const next = evs.filter(e => diffDays(e.data, hoje) >= 0 && diffDays(e.data, hoje) <= 14).sort((a, b) => (a.data + (a.hora || '')).localeCompare(b.data + (b.hora || ''))).slice(0, 6);
+    $('#ag-next-list').innerHTML = next.length ? next.map(e => `<div class="agenda-item"><strong>${esc(e.titulo)}</strong> ${diffDays(e.data, hoje) <= 2 ? badge('Próximo', 'b-yellow') : ''}<div class="muted" style="font-size:12px;">${fmtDate(e.data)} ${e.hora ? 'às ' + esc(e.hora) : ''} • ${esc(e.tipo)}</div></div>`).join('') : '<p class="muted">Nenhum compromisso nos próximos 14 dias.</p>';
+    if (DB.cfg.notifAgenda && prox48.length && !sessionStorage.getItem('ag-alert')) {
+      sessionStorage.setItem('ag-alert', '1');
+      toast(prox48.length + ' compromisso(s) ou prazo(s) nas próximas 48 horas.');
+    }
+  }
+  function openAgenda(a) {
+    const sel = $('#a-pedido');
+    sel.innerHTML = '<option value="">Nenhum</option>' + DB.pedidos.map(p => `<option value="${esc(p.numero)}">${esc(p.numero)} — ${esc(p.cliente)}</option>`).join('');
+    $('#form-agenda').reset();
+    editingAgenda = a ? a.id : null;
+    $('#dlg-agenda-title').textContent = a ? 'Editar compromisso' : 'Novo compromisso';
+    $('#a-titulo').value = a?.titulo || ''; $('#a-tipo').value = a?.tipo || 'Reunião';
+    $('#a-data').value = a?.data || agDateKey(); $('#a-hora').value = a?.hora || '09:00';
+    $('#a-cliente').value = a?.cliente || ''; $('#a-pedido').value = a?.pedido || '';
+    $('#a-local').value = a?.local || ''; $('#a-desc').value = a?.descricao || '';
+    $('#dlg-agenda').showModal();
+  }
+  let editingAgenda = null;
+  const agDateKey = () => iso(agDate);
+
+  /* ================= PROJETOS ================= */
+  let editingProjeto = null;
+  function renderProjetos() {
+    const ps = DB.projetos;
+    const totalT = ps.reduce((a, p) => a + p.tarefas.length, 0);
+    const doneT = ps.reduce((a, p) => a + p.tarefas.filter(t => t.done).length, 0);
+    const pend = totalT - doneT;
+    $('#kpi-projetos').innerHTML = [kpi('Projetos', ps.length, 'em acompanhamento'), kpi('Tarefas', totalT, 'dentro dos projetos'), kpi('Concluídas', doneT, 'tarefas feitas'), kpi('Pendências', pend, 'tarefas em aberto')].join('');
+    $('#projetos-grid').innerHTML = ps.length ? ps.map(p => {
+      const d = p.tarefas.filter(t => t.done).length;
+      const pct = p.tarefas.length ? Math.round(d / p.tarefas.length * 100) : 0;
+      const late = p.prazo < today() && pct < 100;
+      return `<div class="glass card-pad hoverable">
+        <div class="row-actions" style="justify-content:space-between;align-items:flex-start;"><div><strong style="font-size:15px;">${esc(p.nome)}</strong><div class="muted" style="font-size:12px;">${esc(p.cliente || '')}</div></div>${late ? badge('Prazo vencido', 'b-red') : badge(pct === 100 ? 'Concluído' : 'Em andamento')}</div>
+        <p class="muted" style="font-size:12px;margin:8px 0;">${esc(p.descricao || 'Sem descrição.')}</p>
+        <div class="sub">Prazo: <strong>${fmtDate(p.prazo)}</strong> • Responsável: <strong>${esc(p.responsavel || '—')}</strong></div>
+        <div class="prog-bar"><span style="width:${pct}%"></span></div>
+        <div class="sub">${pct}% concluído • ${pend < 0 ? 0 : p.tarefas.length - d} pendência(s)</div>
+        ${p.tarefas.map((t, i) => `<label class="task-line"><input type="checkbox" data-ptask="${p.id}|${i}" ${t.done ? 'checked' : ''}> <span style="${t.done ? 'text-decoration:line-through;color:var(--text-muted);' : ''}">${esc(t.t)}</span></label>`).join('')}
+        <div class="row-actions" style="margin-top:10px;"><button class="btn-s" data-pedit="${p.id}">Editar</button><button class="btn-g" style="color:#fca5a5;" data-pdel="${p.id}">Excluir</button></div>
+      </div>`;
+    }).join('') : '<p class="muted">Nenhum projeto cadastrado. Use "+ Novo projeto".</p>';
+    const ps2 = $('#pj-del');
+  }
+  function openProjeto(p) {
+    editingProjeto = p ? p.id : null;
+    $('#form-projeto').reset();
+    $('#dlg-projeto-title').textContent = p ? 'Editar projeto' : 'Novo projeto';
+    $('#pj-nome').value = p?.nome || ''; $('#pj-cliente').value = p?.cliente || '';
+    $('#pj-prazo').value = p?.prazo || addDays(today(), 30); $('#pj-resp').value = p?.responsavel || DB.usuario.nome;
+    $('#pj-desc').value = p?.descricao || ''; $('#pj-tasks').value = p ? p.tarefas.map(t => t.t).join('\n') : '';
+    $('#pj-del').classList.toggle('hidden', !p);
+    $('#dlg-projeto').showModal();
+  }
+
+  /* ================= CALCULADORAS ================= */
+  function renderCalc() {
+    const items = [
+      ['Calculadora de tubos', 'Cálculo de área, volume e peso de tubos por diâmetro e espessura.'],
+      ['Calculadora de chapas', 'Dimensões, área e peso de chapas por espessura e material.'],
+      ['Calculadora de flanges', 'Dimensionamento e peso de flanges por classe e norma.'],
+      ['Calculadora de conexões', 'Quantidades e pesos de curvas, tês e reduções.'],
+      ['Calculadora de perfis', 'Peso linear e comprimento total de perfis estruturais.'],
+      ['Calculadora de peso', 'Peso teórico de peças a partir de material e dimensões.'],
+      ['Aproveitamento de materiais', 'Otimização de cortes para reduzir sobras de barras e chapas.'],
+      ['Outras ferramentas', 'Novas calculadoras técnicas conforme demanda dos clientes.']
+    ];
+    $('#calc-grid').innerHTML = items.map(([n, d]) => `<div class="glass calc-card hoverable"><span class="badge-s b-yellow tag">EM DESENVOLVIMENTO</span><h3 class="section-title" style="margin-top:6px;">${esc(n)}</h3><p class="section-sub">${esc(d)}</p><button class="btn-s" disabled style="opacity:.6;cursor:not-allowed;">Indisponível nesta versão</button></div>`).join('');
+  }
+
+  /* ================= CONFIGURAÇÕES ================= */
+  function renderConfig() {
+    $('#cfg-nome').value = DB.usuario.nome;
+    $('#cfg-email').value = DB.usuario.email;
+    $('#cfg-notif-late').checked = DB.cfg.notifLate;
+    $('#cfg-notif-agenda').checked = DB.cfg.notifAgenda;
+    const listDefs = [['categorias', 'Categorias de materiais'], ['categoriasTarefa', 'Categorias de tarefas'], ['unidades', 'Unidades'], ['situacoes', 'Status de pedidos'], ['statusTarefa', 'Status de tarefas'], ['etapasFabricacao', 'Etapas — Fabricação'], ['etapasRevenda', 'Etapas — Revenda'], ['etapasFinais', 'Etapas finais comuns']];
+    $('#cfg-lists').innerHTML = listDefs.map(([k, label]) => `
+      <div class="glass card-pad">
+        <strong style="font-size:13px;">${esc(label)}</strong>
+        <div style="margin-top:8px;">${DB.lists[k].map((item, i) => `<div class="task-line"><span style="flex:1;">${esc(item)}</span><button class="btn-g" style="color:#fca5a5;" data-lrem="${k}|${i}" aria-label="Remover ${esc(item)}">✕</button></div>`).join('')}</div>
+        <div class="row-actions" style="margin-top:8px;"><input class="input-s" id="new-${k}" placeholder="Novo item" aria-label="Novo item em ${esc(label)}"><button class="btn-s" data-ladd="${k}">Adicionar</button></div>
+      </div>`).join('');
+  }
+
+  /* ================= DASHBOARD ================= */
+  function dashMetrics() {
+    const ps = DB.pedidos;
+    const valores = ps.map(p => p.valorTotal);
+    const total = valores.reduce((a, b) => a + b, 0);
+    return {
+      total, count: ps.length, medio: ps.length ? total / ps.length : 0,
+      andamento: ps.filter(p => !isLate(p) && p.situacao === 'Em andamento').length,
+      atrasados: ps.filter(isLate),
+      finalizados: ps.filter(p => p.finalizadoEm || p.situacao === 'Finalizado').length,
+      aguardFat: ps.filter(p => p.situacao === 'Aguardando faturamento').length,
+      aguardEnt: ps.filter(p => p.situacao === 'Aguardando entrega').length
+    };
+  }
+  function sparkSvg(values, color) {
+    if (!values.length) return '';
+    const max = Math.max(...values, 1), w = 200, h = 40;
+    const pts = values.map((v, i) => `${(i / Math.max(values.length - 1, 1)) * w},${h - (v / max) * (h - 6) - 3}`).join(' ');
+    return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2"/></svg>`;
+  }
+  function renderDashboard() {
+    const m = dashMetrics();
+    const pvals = DB.pedidos.map(p => p.valorTotal);
+    const cards = [
+      { key: 'vendas', nome: 'Valor total de vendas', valor: brl(m.total), cap: 'soma de todos os pedidos', spark: pvals, color: '#60a5fa' },
+      { key: 'qtd', nome: 'Quantidade de pedidos', valor: m.count, cap: 'cadastrados', spark: pvals.map((_, i) => i + 1), color: '#86efac' },
+      { key: 'medio', nome: 'Valor médio por pedido', valor: brl(m.medio), cap: 'média simples', spark: [], color: '#fde68a' },
+      { key: 'andamento', nome: 'Em andamento', valor: m.andamento, cap: 'pedidos ativos no prazo', spark: [], color: '#60a5fa' },
+      { key: 'atrasados', nome: 'Atrasados', valor: m.atrasados.length, cap: 'prazo vencido', spark: [], color: '#fca5a5' },
+      { key: 'finalizados', nome: 'Finalizados', valor: m.finalizados, cap: 'entrega confirmada', spark: [], color: '#86efac' },
+      { key: 'fat', nome: 'Aguardando faturamento', valor: m.aguardFat, cap: 'prontos para faturar', spark: [], color: '#fde68a' },
+      { key: 'ent', nome: 'Aguardando entrega', valor: m.aguardEnt, cap: 'expedidos ou em transporte', spark: [], color: '#fde68a' }
+    ];
+    $('#dash-grid').innerHTML = cards.map(c => `<div class="glass dash-card hoverable" data-dcard="${c.key}" role="button" tabindex="0"><div class="muted" style="font-size:13px;">${esc(c.nome)}</div><div class="kpi-val">${esc(c.valor)}</div><div class="kpi-cap">${esc(c.cap)}</div>${c.spark.length ? sparkSvg(c.spark, c.color) : ''}</div>`).join('');
+    $('#tbl-dash tbody').innerHTML = DB.pedidos.map(p => `<tr><td>${esc(p.numero)}</td><td>${esc(p.cliente)}</td><td>${money(p.valorTotal, p.moeda)}</td><td>${badge(situacaoLabel(p))}</td><td>${fmtDate(p.prazo)}</td></tr>`).join('');
+  }
+  function openDashDetail(key) {
+    const m = dashMetrics();
+    const map = {
+      vendas: { t: 'Valor total de vendas', rows: DB.pedidos, cols: ['Nº', 'Cliente', 'Valor'], fn: p => [p.numero, p.cliente, money(p.valorTotal, p.moeda)] },
+      qtd: { t: 'Quantidade de pedidos', rows: DB.pedidos, cols: ['Nº', 'Cliente', 'Situação'], fn: p => [p.numero, p.cliente, situacaoLabel(p)] },
+      medio: { t: 'Valor médio por pedido', rows: DB.pedidos, cols: ['Nº', 'Cliente', 'Valor'], fn: p => [p.numero, p.cliente, money(p.valorTotal, p.moeda)] },
+      andamento: { t: 'Pedidos em andamento', rows: DB.pedidos.filter(p => !isLate(p) && p.situacao === 'Em andamento'), cols: ['Nº', 'Cliente', 'Prazo'], fn: p => [p.numero, p.cliente, fmtDate(p.prazo)] },
+      atrasados: { t: 'Pedidos atrasados', rows: m.atrasados, cols: ['Nº', 'Cliente', 'Prazo'], fn: p => [p.numero, p.cliente, fmtDate(p.prazo)] },
+      finalizados: { t: 'Pedidos finalizados', rows: DB.pedidos.filter(p => p.finalizadoEm || p.situacao === 'Finalizado'), cols: ['Nº', 'Cliente', 'Valor'], fn: p => [p.numero, p.cliente, money(p.valorTotal, p.moeda)] },
+      fat: { t: 'Aguardando faturamento', rows: DB.pedidos.filter(p => p.situacao === 'Aguardando faturamento'), cols: ['Nº', 'Cliente', 'Valor'], fn: p => [p.numero, p.cliente, money(p.valorTotal, p.moeda)] },
+      ent: { t: 'Aguardando entrega', rows: DB.pedidos.filter(p => p.situacao === 'Aguardando entrega'), cols: ['Nº', 'Cliente', 'Previsão'], fn: p => [p.numero, p.cliente, fmtDate(p.prazo)] }
+    };
+    const d = map[key];
+    if (!d) return;
+    $('#dd-title').textContent = d.t;
+    $('#dd-eyebrow').textContent = 'Detalhe';
+    $('#dd-sub').textContent = `${d.rows.length} registro(s) relacionado(s) aos dados salvos.`;
+    const series = DB.pedidos.map(p => p.valorTotal);
+    const max = Math.max(...series, 1), w = 900, h = 180;
+    const pts = series.map((v, i) => `${(i / Math.max(series.length - 1, 1)) * w},${h - (v / max) * (h - 20) - 10}`).join(' ');
+    $('#dd-chart').innerHTML = `<div class="glass card-pad"><div class="muted" style="font-size:12px;">Evolução dos valores por pedido</div><svg viewBox="0 0 ${w} ${h}" style="width:100%;height:180px;" preserveAspectRatio="none" aria-label="Gráfico de evolução"><polyline points="${pts}" fill="none" stroke="#60a5fa" stroke-width="3"/>${series.map((v, i) => `<circle cx="${(i / Math.max(series.length - 1, 1)) * w}" cy="${h - (v / max) * (h - 20) - 10}" r="4" fill="#93c5fd"/>`).join('')}</svg></div>`;
+    $('#dd-thead').innerHTML = `<tr>${d.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr>`;
+    $('#dd-tbody').innerHTML = d.rows.length ? d.rows.map(p => `<tr>${d.fn(p).map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') : '<tr><td colspan="3" class="muted">Nenhum registro.</td></tr>';
+    $('#dash-detail').classList.remove('hidden');
+    $('#dash-overlay').classList.add('show');
+    $('#dash-grid').classList.add('blurred');
+  }
+  function closeDashDetail() {
+    $('#dash-detail').classList.add('hidden');
+    $('#dash-overlay').classList.remove('show');
+    $('#dash-grid').classList.remove('blurred');
+  }
+
+  /* ================= ASSISTENTE VITAL ================= */
+  const chatLog = () => $('#chat-log');
+  function addMsg(text, who) {
+    const d = document.createElement('div');
+    d.className = 'msg ' + who;
+    d.textContent = text;
+    chatLog().appendChild(d);
+    chatLog().scrollTop = chatLog().scrollHeight;
+    return d;
+  }
+  let pending = null;
+  function addConfirm(summary, onOk, onCancel) {
+    const box = document.createElement('div');
+    box.className = 'confirm-box';
+    box.innerHTML = `<div style="white-space:pre-line;margin-bottom:8px;">${esc(summary)}</div><div class="row-actions"><button class="btn-p" data-yes>Confirmar</button><button class="btn-s" data-no>Cancelar</button></div>`;
+    chatLog().appendChild(box);
+    chatLog().scrollTop = chatLog().scrollHeight;
+    box.querySelector('[data-yes]').onclick = () => { box.remove(); onOk(); };
+    box.querySelector('[data-no]').onclick = () => { box.remove(); addMsg('Ação cancelada.', 'bot'); onCancel && onCancel(); };
+  }
+  function parseDateWord(s) {
+    const t = s.toLowerCase();
+    if (t.includes('amanhã') || t.includes('amanha')) return addDays(today(), 1);
+    if (t.includes('hoje')) return today();
+    const m = s.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);
+    if (m) { const y = m[3] ? (m[3].length === 2 ? '20' + m[3] : m[3]) : new Date().getFullYear(); return `${y}-${pad(m[2])}-${pad(m[1])}`; }
+    return null;
+  }
+  function handleCommand(raw) {
+    const text = raw.trim();
+    const t = text.toLowerCase();
+    if (!text) return;
+    addMsg(text, 'user');
+    if (t.startsWith('cadastrar pedido')) {
+      addMsg('Para cadastrar, abra o formulário de pedido ou informe: número, cliente, descrição, quantidade e valor unitário. Vou abrir o formulário para você.', 'bot');
+      openPedidoForm(null);
+      return;
+    }
+    let m = t.match(/situação do pedido\s+([\w-]+)/) || t.match(/situacao do pedido\s+([\w-]+)/);
+    if (m) {
+      const p = pedidoByNumber(m[1]);
+      if (!p) return addMsg(`Não encontrei o pedido ${m[1]}.`, 'bot');
+      const e = etapasDoTipo(p).filter(n => p.etapas[n]).map(n => `• ${n}: ${etapaLabel(p.etapas[n].status)}`);
+      addMsg(`Pedido ${p.numero} — ${p.cliente}\nSituação: ${situacaoLabel(p)}\nValor: ${money(p.valorTotal, p.moeda)}\nPrazo: ${fmtDate(p.prazo)}\n${e.length ? e.join('\n') : 'Sem etapas registradas ainda.'}`, 'bot');
+      return;
+    }
+    if (t.includes('pedidos aguardando assinatura')) {
+      const l = DB.pedidos.filter(p => p.situacao === 'Aguardando assinatura' || p.historico.some(h => /assinatura/i.test(h.texto) && !/assinado/i.test(h.texto) && !p.historico.some(x => /assinado pelo gerente/i.test(x.texto))));
+      addMsg(l.length ? 'Pedidos aguardando assinatura:\n' + l.map(p => `• ${p.numero} — ${p.cliente} (${money(p.valorTotal)})`).join('\n') : 'Nenhum pedido aguardando assinatura do gerente.', 'bot');
+      return;
+    }
+    m = text.match(/criar tarefa para (.+?):\s*(.+)/i);
+    if (m) {
+      const dt = parseDateWord(m[1]) || addDays(today(), 1);
+      const nome = m[2].trim();
+      addConfirm(`Criar tarefa?\nNome: ${nome}\nVencimento: ${fmtDate(dt)}\nPrioridade: Média\nCategoria: Outros`, () => {
+        DB.tarefas.push({ id: uid(), nome, descricao: '', categoria: 'Outros', prioridade: 'Média', criacao: today(), vencimento: dt, status: 'A fazer', cliente: '', pedido: '', projeto: '', obs: '' });
+        save(); toast('Tarefa criada.'); addMsg('Tarefa criada com sucesso.', 'bot'); renderCurrent();
+      }, () => {});
+      return;
+    }
+    m = text.match(/adicionar reuni[ãa]o com (.+?) em (.+?) [àa]s? (\d{1,2}(?::\d{2})?)/i);
+    if (m) {
+      const dt = parseDateWord(m[2]);
+      if (!dt) return addMsg('Não consegui entender a data. Use "hoje", "amanhã" ou dd/mm.', 'bot');
+      const hora = m[3].includes(':') ? m[3] : m[3] + ':00';
+      const cliente = m[1].trim();
+      addConfirm(`Adicionar reunião?\nCom: ${cliente}\nData: ${fmtDate(dt)}\nHorário: ${hora}`, () => {
+        DB.agenda.push({ id: uid(), titulo: 'Reunião com ' + cliente, tipo: 'Reunião', data: dt, hora: hora.padStart(5, '0'), descricao: '', cliente, pedido: '', local: '', obs: '' });
+        save(); toast('Reunião adicionada à agenda.'); addMsg('Reunião adicionada à agenda.', 'bot'); renderCurrent();
+      }, () => {});
+      return;
+    }
+    addMsg('Não entendi. Experimente: "cadastrar pedido", "situação do pedido 30296", "pedidos aguardando assinatura", "criar tarefa para amanhã: ligar para o cliente" ou "adicionar reunião com REPAR em 10/12 às 14:00".', 'bot');
+  }
+  function setupAssistant() {
+    $('#assist-fab').addEventListener('click', () => $('#assist-panel').classList.toggle('open'));
+    $('#assist-close').addEventListener('click', () => $('#assist-panel').classList.remove('open'));
+    $('#chat-send').addEventListener('click', () => { const v = $('#chat-text').value; $('#chat-text').value = ''; handleCommand(v); });
+    $('#chat-text').addEventListener('keydown', e => { if (e.key === 'Enter') { const v = e.target.value; e.target.value = ''; handleCommand(v); } });
+    addMsg('Olá! Sou o Assistente Vital. Posso cadastrar pedidos, consultar situação, listar aguardando assinatura e criar tarefas ou reuniões.', 'bot');
+    const mic = $('#chat-mic');
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { mic.disabled = true; mic.title = 'Reconhecimento de voz indisponível neste navegador'; return; }
+    const rec = new SR();
+    rec.lang = 'pt-BR';
+    rec.onresult = e => { const txt = e.results[0][0].transcript; $('#chat-text').value = txt; handleCommand(txt); $('#chat-text').value = ''; };
+    rec.onend = () => mic.classList.remove('rec');
+    rec.onerror = () => { mic.classList.remove('rec'); toast('Não foi possível usar o microfone.', 'err'); };
+    mic.addEventListener('click', () => { mic.classList.add('rec'); try { rec.start(); } catch (e) {} });
+  }
+
+  /* ================= Export / Import ================= */
+  function downloadBlob(blob, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  }
+  function exportCSV(kind) {
+    let rows, header;
+    if (kind === 'pedidos') {
+      header = ['Numero', 'PO', 'Cliente', 'Responsavel', 'Categoria', 'Valor', 'Moeda', 'Situacao', 'Tipo', 'Unidade', 'Prazo', 'Entrada'];
+      rows = DB.pedidos.map(p => [p.numero, p.po, p.cliente, p.responsavel, p.categoria, p.valorTotal.toFixed(2), p.moeda, situacaoLabel(p), p.tipo, p.unidade, p.prazo, p.entrada]);
+    } else {
+      header = ['Tarefa', 'Categoria', 'Prioridade', 'Vencimento', 'Status', 'Pedido'];
+      rows = DB.tarefas.map(t => [t.nome, t.categoria, t.prioridade, t.vencimento, t.status, t.pedido]);
+    }
+    const csv = [header, ...rows].map(r => r.map(c => '"' + String(c ?? '').replace(/"/g, '""') + '"').join(';')).join('\n');
+    downloadBlob(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }), kind + '-acos-vital.csv');
+    toast('CSV exportado.');
+  }
+  function exportJSON() {
+    downloadBlob(new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' }), 'backup-acos-vital.json');
+    toast('Backup exportado.');
+  }
+  function importJSON(file) {
+    const r = new FileReader();
+    r.onload = async () => {
+      try {
+        const obj = JSON.parse(r.result);
+        if (!obj.pedidos || !obj.tarefas) throw new Error('formato');
+        const ok = await confirmDialog('Importar backup', 'Os dados atuais serão substituídos pelo backup. Continuar?', 'Importar');
+        if (!ok) return;
+        DB = obj; save(); toast('Backup importado.'); renderCurrent();
+      } catch (e) { toast('Arquivo de backup inválido.', 'err'); }
+    };
+    r.readAsText(file);
+  }
+
+  /* ================= Global events ================= */
+  function setupEvents() {
+    $('#login-btn').addEventListener('click', attemptLogin);
+    $('#cfg-logo').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      if (f.size > 1.5 * 1024 * 1024) return toast('Logo muito grande (máx. 1,5 MB).', 'err');
+      const r = new FileReader();
+      r.onload = () => { try { localStorage.setItem(LOGO_KEY, r.result); } catch (err) { return toast('Não foi possível salvar a logo.', 'err'); } applyLogo(); toast('Logo salva.'); };
+      r.readAsDataURL(f);
+    });
+    $('#cfg-logo-remove').addEventListener('click', () => { try { localStorage.removeItem(LOGO_KEY); } catch (e) {} applyLogo(); toast('Logo removida.'); });
+    $('#login-code').addEventListener('keydown', e => { if (e.key === 'Enter') attemptLogin(); });
+    $('#logout-btn').addEventListener('click', async () => {
+      const ok = await confirmDialog('Sair', 'Deseja encerrar a sessão atual?', 'Sair');
+      if (ok) logout();
+    });
+    $('#toggle-sidebar').addEventListener('click', () => {
+      const s = $('#sidebar');
+      if (window.innerWidth <= 900) { s.classList.toggle('expanded'); return; }
+      s.classList.toggle('collapsed');
+      $('#main').classList.toggle('collapsed');
+    });
+    applyLogo();
+    $('#sp-close').addEventListener('click', closeSide);
+    $('#overlay').addEventListener('click', closeSide);
+    $('#dd-close').addEventListener('click', closeDashDetail);
+    $('#dash-overlay').addEventListener('click', closeDashDetail);
+    $$('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+    $$('dialog.dlg').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+
+    // Pedidos
+    $('#btn-add-pedido').addEventListener('click', () => openPedidoForm(null));
+    ['f-search', 'f-situacao', 'f-tipo', 'f-cat', 'f-periodo'].forEach(id => $('#' + id).addEventListener('input', renderPedidos));
+    $('#f-clear').addEventListener('click', () => { ['f-search', 'f-situacao', 'f-tipo', 'f-cat', 'f-periodo'].forEach(id => $('#' + id).value = ''); renderPedidos(); });
+    $$('#tbl-pedidos th[data-sort]').forEach(th => th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      pedSort = { key: k, dir: pedSort.key === k ? -pedSort.dir : 1 };
+      renderPedidos();
+    }));
+    $('#tbl-pedidos').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const id = b.dataset.open || b.dataset.edit || b.dataset.dup || b.dataset.status || b.dataset.del;
+      if (!id) return;
+      const p = DB.pedidos.find(x => x.id === id);
+      if (!p) return;
+      if (b.dataset.open) openDetail(id);
+      else if (b.dataset.edit) openPedidoForm(p);
+      else if (b.dataset.dup) duplicarPedido(p);
+      else if (b.dataset.status) openStatus(p);
+      else if (b.dataset.del) excluirPedido(p);
+    });
+    $('#form-pedido').addEventListener('submit', e => {
+      e.preventDefault();
+      const r = readPedidoForm();
+      if (r.errs.length) { toast(r.errs[0], 'err'); return; }
+      savePedido(r.data);
+      $('#dlg-pedido').close();
+      toast('Pedido salvo com sucesso.');
+      renderCurrent();
+    });
+    ['p-qtd', 'p-vu'].forEach(id => $('#' + id).addEventListener('input', recalcTotal));
+    $('#sp-body').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const p = DB.pedidos.find(x => x.id === currentDetail);
+      if (b.hasAttribute('data-print')) return window.print();
+      if (!p) return;
+      if (b.dataset.edit) openPedidoForm(p);
+      else if (b.dataset.status) openStatus(p);
+      else if (b.dataset.dup) duplicarPedido(p);
+      else if (b.dataset.del) excluirPedido(p);
+    });
+
+    // Tarefas
+    $('#btn-add-tarefa').addEventListener('click', () => openTarefa(null));
+    $('#tarefa-view-toggle').addEventListener('click', () => { tarefaView = tarefaView === 'lista' ? 'kanban' : 'lista'; renderTarefas(); });
+    ['t-status', 't-prio'].forEach(id => $('#' + id).addEventListener('input', renderTarefas));
+    $('#tarefas-list-wrap').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const x = DB.tarefas.find(t => t.id === (b.dataset.tedit || b.dataset.tdone || b.dataset.tprio || b.dataset.tdel));
+      if (!x) return;
+      if (b.dataset.tedit) openTarefa(x);
+      else if (b.dataset.tdone) toggleConcluir(x);
+      else if (b.dataset.tprio) setTarefaPrio(x);
+      else if (b.dataset.tdel) confirmDialog('Excluir tarefa', `Excluir "${x.nome}"?`, 'Excluir').then(ok => { if (ok) { DB.tarefas = DB.tarefas.filter(t => t.id !== x.id); save(); renderTarefas(); toast('Tarefa excluída.'); } });
+    });
+    $('#tarefas-kanban').addEventListener('click', e => {
+      const c = e.target.closest('[data-tedit]'); if (!c) return;
+      openTarefa(DB.tarefas.find(t => t.id === c.dataset.tedit));
+    });
+    $('#form-tarefa').addEventListener('submit', e => {
+      e.preventDefault();
+      const nome = $('#t-nome').value.trim(), venc = $('#t-venc').value;
+      if (!nome || !venc) return toast('Preencha nome e vencimento.', 'err');
+      const data = { nome, categoria: $('#t-cat2').value, prioridade: $('#t-prio2').value, vencimento: venc, status: $('#t-status2').value, cliente: $('#t-cliente').value.trim(), pedido: $('#t-pedido').value, projeto: $('#t-proj').value, descricao: $('#t-desc').value.trim(), obs: $('#t-obs').value.trim() };
+      if (editingTarefa) Object.assign(DB.tarefas.find(t => t.id === editingTarefa), data);
+      else DB.tarefas.push({ id: uid(), criacao: today(), ...data });
+      save(); $('#dlg-tarefa').close(); toast('Tarefa salva.'); renderTarefas();
+    });
+
+    // Agenda
+    $('#ag-prev').addEventListener('click', () => { if (agView === 'mes') agDate.setMonth(agDate.getMonth() - 1); else if (agView === 'semana') agDate.setDate(agDate.getDate() - 7); else agDate.setDate(agDate.getDate() - 1); renderAgenda(); });
+    $('#ag-next').addEventListener('click', () => { if (agView === 'mes') agDate.setMonth(agDate.getMonth() + 1); else if (agView === 'semana') agDate.setDate(agDate.getDate() + 7); else agDate.setDate(agDate.getDate() + 1); renderAgenda(); });
+    $('#ag-today').addEventListener('click', () => { agDate = new Date(); renderAgenda(); });
+    $('#ag-view').addEventListener('change', e => { agView = e.target.value; renderAgenda(); });
+    $('#btn-add-agenda').addEventListener('click', () => openAgenda(null));
+    $('#ag-body').addEventListener('click', e => {
+      const day = e.target.closest('[data-day]');
+      if (day && !e.target.closest('[data-aedit]')) { agDate = new Date(day.dataset.day + 'T12:00:00'); agView = 'dia'; $('#ag-view').value = 'dia'; renderAgenda(); return; }
+      const b = e.target.closest('button'); if (!b) return;
+      const a = DB.agenda.find(x => x.id === (b.dataset.aedit || b.dataset.adel));
+      if (b.dataset.aedit && a) openAgenda(a);
+      if (b.dataset.adel && a) confirmDialog('Excluir compromisso', `Excluir "${a.titulo}"?`, 'Excluir').then(ok => { if (ok) { DB.agenda = DB.agenda.filter(x => x.id !== a.id); save(); renderAgenda(); toast('Compromisso excluído.'); } });
+    });
+    $('#ag-body').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.day) e.target.click(); });
+    $('#form-agenda').addEventListener('submit', e => {
+      e.preventDefault();
+      const titulo = $('#a-titulo').value.trim(), data = $('#a-data').value, hora = $('#a-hora').value;
+      if (!titulo || !data || !hora) return toast('Preencha título, data e horário.', 'err');
+      const obj = { titulo, tipo: $('#a-tipo').value, data, hora, cliente: $('#a-cliente').value.trim(), pedido: $('#a-pedido').value, local: $('#a-local').value.trim(), descricao: $('#a-desc').value.trim() };
+      if (editingAgenda) Object.assign(DB.agenda.find(a => a.id === editingAgenda), obj);
+      else DB.agenda.push({ id: uid(), ...obj, observacoes: '' });
+      save(); $('#dlg-agenda').close(); toast('Compromisso salvo.'); renderAgenda();
+    });
+
+    // Projetos
+    $('#btn-add-projeto').addEventListener('click', () => openProjeto(null));
+    $('#projetos-grid').addEventListener('change', e => {
+      const cb = e.target.closest('[data-ptask]'); if (!cb) return;
+      const [pid, i] = cb.dataset.ptask.split('|');
+      const p = DB.projetos.find(x => x.id === pid);
+      p.tarefas[+i].done = cb.checked; save(); renderProjetos();
+    });
+    $('#projetos-grid').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.pedit) openProjeto(DB.projetos.find(p => p.id === b.dataset.pedit));
+      if (b.dataset.pdel) { const p = DB.projetos.find(x => x.id === b.dataset.pdel); confirmDialog('Excluir projeto', `Excluir o projeto "${p.nome}"?`, 'Excluir').then(ok => { if (ok) { DB.projetos = DB.projetos.filter(x => x.id !== p.id); save(); renderProjetos(); toast('Projeto excluído.'); } }); }
+    });
+    $('#form-projeto').addEventListener('submit', e => {
+      e.preventDefault();
+      const nome = $('#pj-nome').value.trim(), prazo = $('#pj-prazo').value;
+      if (!nome || !prazo) return toast('Preencha nome e prazo.', 'err');
+      const tarefas = $('#pj-tasks').value.split('\n').map(s => s.trim()).filter(Boolean).map(t => ({ t, done: false }));
+      const obj = { nome, cliente: $('#pj-cliente').value.trim(), prazo, responsavel: $('#pj-resp').value.trim(), descricao: $('#pj-desc').value.trim() };
+      if (editingProjeto) { const p = DB.projetos.find(x => x.id === editingProjeto); Object.assign(p, obj); p.tarefas = tarefas.map((t, i) => ({ t: t.t, done: p.tarefas[i] ? p.tarefas[i].done : false })); }
+      else DB.projetos.push({ id: uid(), ...obj, tarefas });
+      save(); $('#dlg-projeto').close(); toast('Projeto salvo.'); renderProjetos();
+    });
+    $('#pj-del').addEventListener('click', () => {
+      const p = DB.projetos.find(x => x.id === editingProjeto);
+      $('#dlg-projeto').close();
+      confirmDialog('Excluir projeto', `Excluir o projeto "${p.nome}"?`, 'Excluir').then(ok => { if (ok) { DB.projetos = DB.projetos.filter(x => x.id !== p.id); save(); renderProjetos(); toast('Projeto excluído.'); } });
+    });
+
+    // Configurações
+    $('#cfg-save-user').addEventListener('click', () => {
+      const nome = $('#cfg-nome').value.trim(), email = $('#cfg-email').value.trim();
+      if (!nome) return toast('Informe o nome.', 'err');
+      if (email && !/^\S+@\S+\.\S+$/.test(email)) return toast('E-mail inválido.', 'err');
+      DB.usuario = { nome, email }; save(); toast('Dados do usuário salvos.');
+    });
+    $('#cfg-save-code').addEventListener('click', () => {
+      const c = $('#cfg-code').value.trim();
+      if (!/^\d{4,}$/.test(c)) return toast('O código deve ter ao menos 4 dígitos numéricos.', 'err');
+      DB.cfg.code = c; save(); $('#cfg-code').value = ''; toast('Código de acesso alterado.');
+    });
+    $('#cfg-notif-late').addEventListener('change', e => { DB.cfg.notifLate = e.target.checked; save(); });
+    $('#cfg-notif-agenda').addEventListener('change', e => { DB.cfg.notifAgenda = e.target.checked; save(); });
+    $('#cfg-export-json').addEventListener('click', exportJSON);
+    $('#cfg-import-json').addEventListener('click', () => $('#cfg-file').click());
+    $('#cfg-file').addEventListener('change', e => { if (e.target.files[0]) importJSON(e.target.files[0]); e.target.value = ''; });
+    $('#cfg-restore').addEventListener('click', async () => {
+      const ok = await confirmDialog('Restaurar dados de exemplo', 'Todos os dados atuais serão substituídos pelos dados de exemplo. Continuar?', 'Restaurar');
+      if (ok) { DB = seedData(); save(); toast('Dados de exemplo restaurados.'); renderCurrent(); }
+    });
+    $('#cfg-lists').addEventListener('click', e => {
+      const add = e.target.closest('[data-ladd]');
+      if (add) {
+        const k = add.dataset.ladd, v = $('#new-' + k).value.trim();
+        if (!v) return toast('Digite um item.', 'err');
+        DB.lists[k].push(v); save(); renderConfig(); toast('Item adicionado.'); return;
+      }
+      const rem = e.target.closest('[data-lrem]');
+      if (rem) {
+        const [k, i] = rem.dataset.lrem.split('|');
+        DB.lists[k].splice(+i, 1); save(); renderConfig(); toast('Item removido.');
+      }
+    });
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-export-csv]');
+      if (b) exportCSV(b.dataset.exportCsv);
+    });
+
+    // Dashboard
+    $('#dash-grid').addEventListener('click', e => { const c = e.target.closest('[data-dcard]'); if (c) openDashDetail(c.dataset.dcard); });
+    $('#dash-grid').addEventListener('keydown', e => { if (e.key === 'Enter') { const c = e.target.closest('[data-dcard]'); if (c) openDashDetail(c.dataset.dcard); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDashDetail(); closeSide(); } });
+
+    // Session restore
+    const sess = sessionGet();
+    if (sess) {
+      $('#login-screen').style.display = 'none';
+      $('#app').classList.add('visible');
+      show('dashboard');
+    }
+  }
+
+  /* ================= Boot ================= */
+  function setupInstall() {
+  
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (standalone) return;
+    const card = $('#install-card');
+    const btn = $('#btn-install');
+    const ios = $('#install-ios');
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+    card.style.display = '';
+    if (isIOS) { ios.style.display = ''; return; }
+    let deferred = null;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferred = e;
+      btn.style.display = '';
+    });
+    btn.addEventListener('click', () => {
+      if (!deferred) return;
+      deferred.prompt();
+      deferred.userChoice.finally(() => { deferred = null; btn.style.display = 'none'; });
+    });
+    window.addEventListener('appinstalled', () => { card.style.display = 'none'; });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    try { setupInstall(); } catch (e) {}
+    buildNav();
+    fillPedidoSelects();
+    setupAssistant();
+    setupEvents();
+    if (!sessionGet()) { $('#login-screen').style.display = 'flex'; }
+    $('#login-code').focus();
+    // Keep Dashboard/afazeres selects pre-filled for first show
+    fillTarefaSelects();
+  });
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
+</script>
+</body>
+</html>
